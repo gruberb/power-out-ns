@@ -34,7 +34,7 @@ jobs:
           python3 -m unittest discover -s tests
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: data
+          ref: refs/tags/readings-2026-12-25
           path: work/journal
           persist-credentials: false
       - name: Restore latest live journal
@@ -42,12 +42,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           data=$(git -C work/journal rev-parse HEAD)
-          test "$data" = "6f4394c38b4658fe627bdfdb627771f537ef58f2"
+          test "$data" = "f4ba1e058bbe30544e74e68c9e8f125db864227c"
           # Only a trusted publication may supply the next set of readings.
-          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=readings&per_page=30" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty')
+          # The artifacts API does not guarantee newest-first ordering.
+          prior=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=live-journal&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id) | [.created_at, .workflow_run.id] | @tsv' \
+            | sort -r | sed -n '1p' | cut -f2)
           if [ -n "$prior" ]; then
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prior" --jq '[.path,.event] | join(" ")' | grep -Ex '\.github/workflows/publish.yml (push|schedule|workflow_dispatch)'
-            gh run download "$prior" -n readings -D work/restored
+            gh run download "$prior" -n live-journal -D work/restored
             mv work/journal work/seed
             mv work/restored work/journal
           fi
@@ -71,7 +74,7 @@ jobs:
           du -sh work/site work/journal
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: readings
+          name: live-journal
           path: |
             work/journal/catalog
             work/journal/days

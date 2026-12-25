@@ -21,7 +21,7 @@ python3 -m tracker import --journal work/live --database work/analysis.sqlite
 
 The Publish workflow requests a run every ten minutes. GitHub can delay or skip runs. The collector checks the outage report each run, current weather hourly and forecast series every six hours. Failed reads preserve previous values. Check each layer’s timestamp.
 
-The signed data branch supplies the starting snapshot. Actions restores the latest readings artifact, collects updates, exports the site and saves a rolling journal with nine preceding UTC days and the last valid readings. Artifacts expire after two days. For recovery, dispatch Publish with republish to skip provider requests. Archive the latest readings artifact before pausing updates for more than two days. A missing artifact falls back to the signed starting snapshot. The workflow never signs commits or receives personal keys.
+The signed tag `readings-2026-12-25` preserves the starting snapshot. Actions restores the newest `live-journal` artifact by creation time, collects updates, exports the site and saves a rolling journal with nine preceding UTC days and the last valid readings. Artifacts expire after two days. For recovery, dispatch Publish with republish to skip provider requests. Archive the latest `live-journal` artifact before pausing updates for more than two days. A missing artifact falls back to the signed starting snapshot. The workflow never signs commits or receives personal keys.
 
 ## Sources
 
