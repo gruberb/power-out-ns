@@ -1,0 +1,164 @@
+[
+  {
+    "county": "Halifax",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 49.3,
+    "temperature_c": 1.9,
+    "precipitation_mm": 0.0,
+    "north": -0.252348203,
+    "east": -0.964352383
+  },
+  {
+    "county": "Cape Breton",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 59.4,
+    "temperature_c": 1.65,
+    "precipitation_mm": 0.0,
+    "north": -0.228736337,
+    "east": -0.962354041
+  },
+  {
+    "county": "Pictou",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 52.9,
+    "temperature_c": 1.516666667,
+    "precipitation_mm": 0.0,
+    "north": -0.313920045,
+    "east": -0.947223435
+  },
+  {
+    "county": "Colchester",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 51.8,
+    "temperature_c": 1.966666667,
+    "precipitation_mm": 0.0,
+    "north": -0.314019933,
+    "east": -0.947616792
+  },
+  {
+    "county": "Cumberland",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 49.0,
+    "temperature_c": 0.266666667,
+    "precipitation_mm": 0.0,
+    "north": -0.406380837,
+    "east": -0.912759372
+  },
+  {
+    "county": "Kings",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 53.6,
+    "temperature_c": 1.55,
+    "precipitation_mm": 0.0,
+    "north": -0.25875335,
+    "east": -0.965680649
+  },
+  {
+    "county": "Lunenburg",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 49.3,
+    "temperature_c": 1.75,
+    "precipitation_mm": 0.2,
+    "north": -0.280803491,
+    "east": -0.958249732
+  },
+  {
+    "county": "Hants",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 51.8,
+    "temperature_c": 1.383333333,
+    "precipitation_mm": 0.0,
+    "north": -0.297654375,
+    "east": -0.953734551
+  },
+  {
+    "county": "Antigonish",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 55.8,
+    "temperature_c": 1.7,
+    "precipitation_mm": 0.0,
+    "north": -0.366430167,
+    "east": -0.921963814
+  },
+  {
+    "county": "Annapolis",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 51.5,
+    "temperature_c": 1.983333333,
+    "precipitation_mm": 0.0,
+    "north": -0.227569938,
+    "east": -0.972854046
+  },
+  {
+    "county": "Queens",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 52.9,
+    "temperature_c": 1.816666667,
+    "precipitation_mm": 0.0,
+    "north": -0.233081193,
+    "east": -0.970853038
+  },
+  {
+    "county": "Yarmouth",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 53.3,
+    "temperature_c": 3.533333333,
+    "precipitation_mm": 0.0,
+    "north": -0.124712669,
+    "east": -0.99186461
+  },
+  {
+    "county": "Shelburne",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 51.1,
+    "temperature_c": 2.133333333,
+    "precipitation_mm": 0.0,
+    "north": -0.179304131,
+    "east": -0.983398099
+  },
+  {
+    "county": "Digby",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 45.7,
+    "temperature_c": 1.983333333,
+    "precipitation_mm": 0.0,
+    "north": -0.275371968,
+    "east": -0.960387589
+  },
+  {
+    "county": "Inverness",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 54.4,
+    "temperature_c": 1.866666667,
+    "precipitation_mm": 0.0,
+    "north": -0.221724661,
+    "east": -0.973266501
+  },
+  {
+    "county": "Victoria",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 54.4,
+    "temperature_c": 1.45,
+    "precipitation_mm": 0.0,
+    "north": -0.268723996,
+    "east": -0.956879498
+  },
+  {
+    "county": "Richmond",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 52.2,
+    "temperature_c": 1.883333333,
+    "precipitation_mm": 0.0,
+    "north": -0.33198127,
+    "east": -0.93754449
+  },
+  {
+    "county": "Guysborough",
+    "start_utc": "2026-12-26T06:00:00+00:00",
+    "peak_gust_kmh": 56.5,
+    "temperature_c": 1.5,
+    "precipitation_mm": 0.0,
+    "north": -0.353126247,
+    "east": -0.92742504
+  }
+]

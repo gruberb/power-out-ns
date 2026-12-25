@@ -1,0 +1,139 @@
+{
+  "model_id": "ns-county-100-v2",
+  "threshold_customers": 100,
+  "validation_choice": "direction",
+  "exploratory_followup": "gust_direction",
+  "log_rain_center": 1.305424658685845,
+  "models": {
+    "direction": {
+      "intercept": -4.167963707791639,
+      "county": {
+        "Halifax": 1.890221534216413,
+        "Cape Breton": 0.5141777106774621,
+        "Pictou": 0.1644710760918764,
+        "Colchester": 0.3379997856985905,
+        "Cumberland": 0.23273609287626906,
+        "Kings": 0.2402340225544355,
+        "Lunenburg": 0.3955183417091871,
+        "Hants": 0.05920917119175726,
+        "Antigonish": -0.44093185390490724,
+        "Annapolis": -0.0686005861155063,
+        "Queens": -0.4975710698052867,
+        "Yarmouth": -0.6154068395104222,
+        "Shelburne": -0.6533243376557346,
+        "Digby": -0.6086196825352608,
+        "Inverness": 0.21400318161366425,
+        "Victoria": -0.36585909259446586,
+        "Richmond": -0.5327881130578664,
+        "Guysborough": -0.26546934145019313
+      },
+      "utc_start_hour": {
+        "00": -0.22559107128311537,
+        "06": -0.17532037551632398,
+        "12": 0.34228920027977927,
+        "18": 0.05862224651963067
+      },
+      "terms": {
+        "annual_sin": -0.06040835221412308,
+        "annual_cos": 0.022739934202889212,
+        "wind": 0.5537192691300673,
+        "wet": 0.29880583661657817,
+        "cold_wet": 0.1724629742640274,
+        "north": 0.20477418471709094,
+        "east": -0.2250108154703708
+      }
+    }
+  },
+  "counties": [
+    {
+      "county": "Halifax",
+      "latitude": 44.65,
+      "longitude": -63.57
+    },
+    {
+      "county": "Cape Breton",
+      "latitude": 46.14,
+      "longitude": -60.19
+    },
+    {
+      "county": "Pictou",
+      "latitude": 45.59,
+      "longitude": -62.65
+    },
+    {
+      "county": "Colchester",
+      "latitude": 45.36,
+      "longitude": -63.28
+    },
+    {
+      "county": "Cumberland",
+      "latitude": 45.83,
+      "longitude": -64.21
+    },
+    {
+      "county": "Kings",
+      "latitude": 45.08,
+      "longitude": -64.5
+    },
+    {
+      "county": "Lunenburg",
+      "latitude": 44.38,
+      "longitude": -64.52
+    },
+    {
+      "county": "Hants",
+      "latitude": 44.99,
+      "longitude": -64.14
+    },
+    {
+      "county": "Antigonish",
+      "latitude": 45.62,
+      "longitude": -62
+    },
+    {
+      "county": "Annapolis",
+      "latitude": 44.74,
+      "longitude": -65.52
+    },
+    {
+      "county": "Queens",
+      "latitude": 44.04,
+      "longitude": -64.72
+    },
+    {
+      "county": "Yarmouth",
+      "latitude": 43.84,
+      "longitude": -66.12
+    },
+    {
+      "county": "Shelburne",
+      "latitude": 43.76,
+      "longitude": -65.32
+    },
+    {
+      "county": "Digby",
+      "latitude": 44.62,
+      "longitude": -65.76
+    },
+    {
+      "county": "Inverness",
+      "latitude": 46.23,
+      "longitude": -61.31
+    },
+    {
+      "county": "Victoria",
+      "latitude": 46.1,
+      "longitude": -60.75
+    },
+    {
+      "county": "Richmond",
+      "latitude": 45.66,
+      "longitude": -60.87
+    },
+    {
+      "county": "Guysborough",
+      "latitude": 45.39,
+      "longitude": -61.51
+    }
+  ]
+}

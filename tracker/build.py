@@ -13,6 +13,7 @@ from .core import (
     stamp,
 )
 from .demo import END, tiny
+from .predict import public
 
 
 def save(file, obj):
@@ -79,6 +80,8 @@ def build(root, out, demo=False, now=None):
     copytree("site", out)
     base = out / "data/v1"
     save(base / "current.json", current)
+    if not current["demo_at"]:
+        save(base / "outlook.json", public(root / "county", now, forecasts))
     for k, r in forecasts.items():
         save(base / "forecast" / f"{k}.json", r)
     for (day, k), obj in history.items():

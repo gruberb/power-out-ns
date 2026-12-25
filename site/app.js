@@ -89,18 +89,32 @@ function matches() {
   const q = $("search").value.trim().toLowerCase();
   return data.areas.filter((a) => a.label.toLowerCase().includes(q));
 }
+let expanded = false;
 function browse() {
   const list = mode === "list";
   $("geo").hidden = $("legend").hidden = list;
   $("list").hidden = !list;
   for (const b of $("modes").children)
     b.setAttribute("aria-pressed", b.dataset.mode === mode);
-  const areas = matches();
+  const areas = data.areas;
   $("list").replaceChildren(
-    ...areas.map((a) => row(a, Math.max(1, data.areas[0].customers || 0))),
+    ...areas
+      .slice(0, expanded ? areas.length : 5)
+      .map((a) => row(a, Math.max(1, data.areas[0].customers || 0))),
   );
-  if (!areas.length)
-    $("list").textContent = "No matching area. Try a different spelling.";
+  if (areas.length > 5) {
+    const b = node(
+      "button",
+      expanded ? "Show fewer areas" : "Show all " + areas.length + " areas",
+    );
+    b.className = "more";
+    b.onclick = () => {
+      expanded = !expanded;
+      browse();
+      $("list").querySelector("button").focus();
+    };
+    $("list").append(b);
+  }
 }
 let place, renderedHour;
 const zone = "America/Halifax";
@@ -115,10 +129,106 @@ const clockLabel = new Intl.DateTimeFormat("en-CA", {
 });
 const speed = (n) =>
   Number.isFinite(n) ? Math.round(n) + " km/h" : "Unavailable";
+let risk;
+function prediction(a) {
+  const county = risk?.communities[a.id];
+  const options = (risk?.windows || []).filter(
+    (w) =>
+      Date.parse(w.start) + 6 * hour > now() &&
+      Number.isFinite(w.probabilities[county]),
+  );
+  const current =
+    options.find((w) => Date.parse(w.start) >= now()) || options[0];
+  function display(w) {
+    const t = Date.parse(w?.start);
+    const range = w
+      ? dayLabel.format(t) +
+        " " +
+        localDay.format(t).slice(-2) +
+        ", " +
+        clockLabel.format(t) +
+        " to " +
+        clockLabel.format(t + 6 * hour)
+      : "Awaiting GFS data";
+    $("peak").textContent = w
+      ? (100 * w.probabilities[county]).toFixed(1).replace(/\.0$/, "") + "%"
+      : "—";
+    $("when").textContent = range;
+    $("definition").textContent = w
+      ? "Chance of a new outage affecting 100+ customers in " +
+        county +
+        " County."
+      : "No county estimate available.";
+    $("model").textContent = w
+      ? "Experimental · " +
+        (w.received[county]
+          ? "GFS captured " + date.format(Date.parse(w.received[county]))
+          : "GFS study forecast · Dec 25, 2026")
+      : "";
+    const [gust, snow, captured] = w?.weather[a.id] || [];
+    $("weatherTitle").textContent = "Weather near " + a.label;
+    const left = node("div"),
+      right = node("div");
+    left.append(
+      "Peak wind gust",
+      node("strong", speed(gust)),
+      node("p", range),
+    );
+    right.append(
+      "Snowfall",
+      node("strong", Number.isFinite(snow) ? fmt(snow) + " cm" : "Unavailable"),
+      node(
+        "p",
+        captured
+          ? "Forecast · " + age(captured, 480)
+          : "No matching weather window",
+      ),
+    );
+    if (!w) {
+      left.replaceChildren(
+        "Current gust",
+        node("strong", speed(a.current?.gust_kmh)),
+        timestamp("", a.current?.valid_at, 120),
+      );
+      right.replaceChildren(
+        "Temperature",
+        node(
+          "strong",
+          Number.isFinite(a.current?.temp_c)
+            ? fmt(a.current.temp_c) + " °C"
+            : "Unavailable",
+        ),
+        node("p", "See the hourly forecast for snow."),
+      );
+    }
+    $("conditions").replaceChildren(left, right);
+    for (const [i, b] of [...$("blocks").children].entries())
+      b.setAttribute("aria-pressed", options[i] === w);
+  }
+  $("blocks").replaceChildren(
+    ...options.map((w) => {
+      const b = node("button", clockLabel.format(Date.parse(w.start)));
+      b.onclick = () => display(w);
+      return b;
+    }),
+  );
+  $("blocks").hidden = options.length < 2;
+  display(current);
+}
+
 function outlook() {
   renderedHour = Math.floor(now() / hour);
-  const a = place,
-    w = a.current;
+  const a = place;
+  $("status").textContent =
+    a.customers === 0
+      ? "No customers affected"
+      : a.customers === "masked"
+        ? "Count withheld"
+        : a.customers === null
+          ? "Count unavailable"
+          : fmt(a.customers) + " customers affected";
+  $("status").style.setProperty("--dot", color(a.customers));
+  prediction(a);
   $("place").textContent = (a.id === home ? "⌂ Home, " : "⌖ ") + a.label;
   $("saveHome").textContent = a.id === home ? "Remove home" : "Save home";
   const start = Math.floor(Date.parse(a.forecast_fetched_at) / hour) * hour;
@@ -147,16 +257,14 @@ function outlook() {
       ? "Today"
       : dayLabel.format(t);
   function show(d) {
-    $("peak").textContent = d && !d.missing ? Math.round(d.gust) : "—";
-    $("peak").append(node("small", "km/h"));
-    $("when").textContent =
+    $("explain").textContent =
       d && !d.missing
         ? label(d.t) +
-          ", " +
+          "’s strongest gusts are forecast for " +
           clockLabel.format(d.t) +
           " to " +
           clockLabel.format(d.t + hour)
-        : "Forecast unavailable";
+        : "Wind forecast unavailable.";
     for (const [i, b] of [...$("week").children].entries())
       b.setAttribute("aria-pressed", series[i] === d);
   }
@@ -189,28 +297,8 @@ function outlook() {
     }),
   );
   show(best);
-  $("explain").textContent =
-    "Peak gusts in km/h. Stripes mark the longer-range forecast.";
-  $("capture").textContent = "Forecast · " + age(a.forecast_fetched_at, 480);
-  const left = node("div"),
-    right = node("div");
-  left.append(
-    "Customers affected in " + a.label,
-    node("strong", fmt(a.customers)),
-    timestamp("Reported · ", data.generated_at, 30),
-  );
-  right.append(
-    "Wind gusts near " + a.label,
-    node("strong", speed(w?.gust_kmh)),
-    timestamp(
-      w && w.temp_c !== null ? fmt(w.temp_c) + " °C · " : "",
-      w?.valid_at,
-      120,
-    ),
-  );
-  if (a.customers === "masked")
-    left.append(node("p", "NS Power withheld the exact customer count."));
-  $("conditions").replaceChildren(left, right);
+  $("capture").textContent =
+    "Striped days are less certain. Updated " + age(a.forecast_fetched_at, 480);
 }
 $("saveHome").onclick = () => {
   try {
@@ -730,7 +818,30 @@ async function refresh(retry = true) {
   if (loading) return;
   loading = true;
   try {
-    const next = await get("current");
+    const [next, estimate] = await Promise.all([
+      get("current"),
+      get("outlook").catch(() => null),
+    ]);
+    if (
+      estimate?.threshold === 100 &&
+      estimate.communities &&
+      Array.isArray(estimate.windows) &&
+      estimate.windows.every(
+        (w) =>
+          valid(w.start) &&
+          w.received &&
+          w.weather &&
+          w.probabilities &&
+          Object.values(w.probabilities).every(
+            (p) => Number.isFinite(p) && p >= 0 && p <= 1,
+          ) &&
+          Object.values(w.weather).every(
+            (v) =>
+              Array.isArray(v) && finite(v[0]) && finite(v[1]) && valid(v[2]),
+          ),
+      )
+    )
+      risk = estimate;
     check(
       count(next.customers) &&
         count(next.outages) &&
@@ -796,7 +907,8 @@ function tick() {
   if (data) {
     times();
     $("capture").textContent =
-      "Forecast · " + age(place.forecast_fetched_at, 480);
+      "Striped days are less certain. Updated " +
+      age(place.forecast_fetched_at, 480);
     if (!renderedHour || renderedHour !== Math.floor(now() / hour)) outlook();
   }
   if (!document.hidden && Date.now() - last >= 300000) refresh();

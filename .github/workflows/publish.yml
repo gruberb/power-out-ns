@@ -58,6 +58,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: python3 -m tracker collect --journal work/journal
+      - name: Capture GFS county predictions
+        if: inputs.operation != 'republish'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: python3 -m tracker.predict work/journal/county
       - name: Build live views
         run: |
           python3 -m tracker build --journal work/journal --out work/site
@@ -70,6 +75,7 @@ jobs:
           path: |
             work/journal/catalog
             work/journal/days
+            work/journal/county
           retention-days: 2
           if-no-files-found: error
       - if: steps.collect.outcome == 'failure'

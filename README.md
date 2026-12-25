@@ -27,3 +27,11 @@ The signed data branch supplies the starting snapshot. Actions restores the late
 - [Nova Scotia Power outage map](https://outagemap.nspower.ca/external/default.html) for provincial totals and service-area reports. This is an independent project. Service areas do not establish individual household status.
 - [Open-Meteo](https://open-meteo.com/) weather under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly gust forecasts are rounded to km/h and grouped by Atlantic day.
 - [Municipal boundaries](https://data.novascotia.ca/Municipalities/Municipality-Boundaries/7bqh-hssn), simplified locally. Contains information licensed under the [Open Government Licence – Nova Scotia](https://novascotia.ca/opendata/licence.asp). Community locations are approximate.
+
+## Experimental county outlook
+
+The headline estimates the chance of at least one new unplanned outage report affecting 100 or more customers in a county during six hours. A reference community selects its geographic county. Utility service areas can cross county lines. The probability cannot establish household risk, outage duration or restoration time.
+
+Every six hours, `python3 -m tracker.predict work/live/county` requests the six GFS Global previous-day forecast hours ending one through six hours after the target start. The target begins 12 hours after the scheduled UTC decision. Captures include the actual retrieval time, grid, hourly inputs and frozen direction-model score. A missing hour suppresses that estimate. The December 26, 2026 06:00 UTC window uses the study’s saved GFS aggregates and expires at noon UTC. The direction model remains experimental. In the held-out 2026 comparison, only 239 of 1,561 periods above the 10% cutoff had qualifying reports.
+
+The seven-day strip shows local peak gusts. The weather card uses local Open-Meteo gusts and snowfall for the selected six-hour period. The model uses separate [NOAA GFS forecasts from Open-Meteo Previous Runs](https://open-meteo.com/en/docs/previous-runs-api).

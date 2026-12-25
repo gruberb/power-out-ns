@@ -9,10 +9,10 @@
     <div id="notice" role="status"></div>
     <button hidden id="retry">Retry</button>
     <div id="content" hidden>
-      <h1>How strong will the wind be this week?</h1>
+      <h1>How likely is a power outage?</h1>
       <div class="heading location">
-        <strong id="place"></strong
-        ><button class="link" id="change">Change area</button
+        <strong id="place"></strong><span id="status"></span
+        ><button class="link" id="change">Change</button
         ><button id="saveHome" class="link">Save home</button>
       </div>
       <div class="card search" hidden>
@@ -26,15 +26,24 @@
         <button id="find">View area</button>
       </div>
       <div id="matches" class="card" hidden></div>
-      <section class="card hero" aria-label="Seven-day wind gust forecast">
-        <div><span id="peak"></span><strong id="when"></strong></div>
+      <section
+        class="card hero"
+        aria-label="County outage outlook and local wind forecast"
+      >
         <div>
+          <span id="peak"></span><strong id="when"></strong>
+          <p id="definition"></p>
+          <p id="model"></p>
+          <nav id="blocks" aria-label="Forecast window start" hidden></nav>
+        </div>
+        <div>
+          <strong class="windTitle">Seven-day wind gusts · km/h</strong>
           <div id="week"></div>
           <p id="explain"></p>
           <p id="capture"></p>
         </div>
       </section>
-      <h2 class="sub">What’s happening now?</h2>
+      <h2 class="sub" id="weatherTitle">Wind and snow</h2>
       <section class="card stats" id="conditions"></section>
       <div class="heading shortcuts">
         <button class="link" id="hourly">Hourly forecast →</button
@@ -98,7 +107,10 @@
     </div>
     <div>
       <p>
-        Weather by <a href="https://open-meteo.com/">Open-Meteo</a> ·
+        County estimates use
+        <a href="https://open-meteo.com/en/docs/previous-runs-api"
+          >NOAA GFS via Open-Meteo</a
+        >. Local weather by <a href="https://open-meteo.com/">Open-Meteo</a> ·
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
         Daily peaks calculated from hourly forecasts.
       </p>
@@ -109,8 +121,12 @@
           <a href="https://www.nspower.ca/outages">Nova Scotia Power</a> for
           official updates. Outage totals and service-area counts come from Nova
           Scotia Power. The wind outlook shows peak hourly gusts for each
-          Atlantic day, starting with the remaining hours today. Forecasts
-          describe weather only.
+          Atlantic day, starting with the remaining hours today. The
+          experimental probability is for at least one new unplanned outage
+          report affecting 100 or more customers anywhere in the county during
+          the displayed six hours. It cannot predict an individual home’s power
+          status or restoration time. The separate seven-day strip shows local
+          gusts. Snow is shown for context.
         </p>
         <p>
           “Count withheld” means NS Power withheld the exact number. Unavailable
