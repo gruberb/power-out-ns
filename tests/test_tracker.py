@@ -189,3 +189,31 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read()
         self.assertEqual(j.latest["customers"], 9)
+
+    def test_live_outlook(self):
+        from tracker.retain import retain
+
+        t = demo.END
+        j = core.Journal(self.root)
+        for a in core.catalog["areas"]:
+            x, y = a["point"]
+            times = [(t + i * core.HOUR).strftime("%Y-%m-%dT%H:%M") for i in range(193)]
+            data = {v: [32.1] * 193 for v in live.variables}
+            data["wind_gusts_10m"][180] = None
+            obj = {
+                "latitude": y,
+                "longitude": x,
+                "utc_offset_seconds": 0,
+                "hourly_units": dict(zip(live.variables, live.units)),
+                "hourly": {"time": times, **data},
+            }
+            j.add("forecast", t, live.weather(a, obj, t, "forecast"))
+        retain(self.root, t + 12 * core.DAY)
+        build(self.root, self.root / "site", now=t)
+        current = self.root / "site/data/v1/current.json"
+        self.assertLess(current.stat().st_size, 32768)
+        info = core.parse(current.read_text())
+        self.assertIsNone(info["demo_at"])
+        self.assertEqual(len(info["areas"]), 33)
+        self.assertIsNone(info["areas"][0]["wind"][179])
+        self.assertEqual(len(info["areas"][0]["wind"]), 192)

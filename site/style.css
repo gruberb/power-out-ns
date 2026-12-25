@@ -630,3 +630,28 @@ footer details {
     transform: translate(34px, 12px) !important;
   }
 }
+#map .pin span {
+  pointer-events: auto;
+}
+#map.expanded .pin .minor {
+  display: none;
+}
+#map.expanded .pin:is(:hover, :focus, .selected) span,
+#map.detailed .pin .minor {
+  display: block;
+}
+@media (max-width: 700px) {
+  #zoom button {
+    padding: 3px 9px;
+    font-size: 1.1rem;
+  }
+  .pin[data-id="coldbrook"] span {
+    transform: translate(-17px, -26px) !important;
+  }
+  .pin[data-id="amherst"] span {
+    transform: translate(18px, -36px) !important;
+  }
+  .pin[data-id="yarmouth"] span {
+    transform: translate(55px, 12px) !important;
+  }
+}

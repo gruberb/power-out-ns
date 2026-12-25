@@ -102,7 +102,7 @@ function browse() {
   if (!areas.length)
     $("list").textContent = "No matching area. Try a different spelling.";
 }
-let place;
+let place, renderedHour;
 const zone = "America/Halifax";
 const localDay = new Intl.DateTimeFormat("sv-SE", { timeZone: zone });
 const dayLabel = new Intl.DateTimeFormat("en-CA", {
@@ -116,6 +116,7 @@ const clockLabel = new Intl.DateTimeFormat("en-CA", {
 const speed = (n) =>
   Number.isFinite(n) ? Math.round(n) + " km/h" : "Unavailable";
 function outlook() {
+  renderedHour = Math.floor(now() / hour);
   const a = place,
     w = a.current;
   $("place").textContent = (a.id === home ? "⌂ Home, " : "⌖ ") + a.label;
@@ -313,6 +314,7 @@ function scale(
   surface.style.width = zoom * 100 + "%";
   viewport.scrollTo(left, top);
   surface.classList.toggle("expanded", zoom >= 2);
+  surface.classList.toggle("detailed", surface.offsetWidth >= 2600);
   viewport.style.touchAction = zoom > 1 ? "none" : "pan-y";
 }
 for (const [i, b] of [...$("zoom").children].entries())
@@ -378,6 +380,11 @@ viewport.addEventListener(
 );
 function times() {
   $("fresh").textContent =
+    (!data.demo_at &&
+    data.generated_at &&
+    Math.abs(now() - Date.parse(data.generated_at)) <= 30 * 60000
+      ? "Live · "
+      : "") +
     fmt(data.customers) +
     " customers · " +
     fmt(data.outages) +
@@ -431,12 +438,14 @@ function chart(rows, start, end, index, gap, label) {
       (600 * (r[0] - start)) / (end - start) +
       " " +
       (98 - (91 * v) / max);
+    if (r[0] - prev > gap) d += "l0.01 0";
     prev = r[0];
   }
   const path = document.createElementNS(svg.namespaceURI, "path");
   path.setAttribute("d", d);
   path.setAttribute("stroke", "var(--violet)");
   path.setAttribute("stroke-width", 3);
+  path.setAttribute("stroke-linecap", "round");
   path.setAttribute("fill", "none");
   svg.append(path);
   const title = node(
@@ -702,7 +711,9 @@ $("retry").onclick = $("refresh").onclick = refresh;
 function tick() {
   if (data) {
     times();
-    outlook();
+    $("capture").textContent =
+      "Forecast · " + age(place.forecast_fetched_at, 480);
+    if (!renderedHour || renderedHour !== Math.floor(now() / hour)) outlook();
   }
   if (!document.hidden && Date.now() - last >= 300000) refresh();
 }
