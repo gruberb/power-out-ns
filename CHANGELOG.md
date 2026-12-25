@@ -1,3 +1,7 @@
+# Unreleased
+
+- Clarified which six-hour period each daily outage probability covers.
+
 # 0.1.0
 
 - Added live provincial outage totals, service-area counts, a zoomable map and a searchable list.

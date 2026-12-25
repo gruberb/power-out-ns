@@ -188,7 +188,7 @@ function prediction(a) {
     $("definition").textContent = d
       ? "Chance of a new outage affecting 100+ customers in " +
         county +
-        " County."
+        " County during these six hours."
       : "No upcoming six-hour estimates.";
     $("weatherTitle").textContent = d
       ? "Wind and snow in " + county + " County"
