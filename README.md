@@ -1,8 +1,8 @@
 # Power Out NS
 
-[Open the demo](https://gruberb.github.io/power-out-ns/) or [check the official outage map](https://outagemap.nspower.ca/external/default.html).
+[Live Nova Scotia outages and wind forecasts](https://gruberb.github.io/power-out-ns/)
 
-The demo replays a synthetic week ending January 15, 2026 at 14:00 Atlantic time. Search 33 service areas, save a home area in your browser, compare local and provincial readings and inspect 72 hours of simulated weather. Masked values hide exact counts. Missing readings leave breaks in history.
+Choose a service area to see reported customers affected, current modelled weather, peak gusts for seven Atlantic days, hourly forecasts and up to seven days of readings. Halifax opens by default. A saved home area stays in the browser.
 
 ## Run locally
 
@@ -10,16 +10,20 @@ Use Python 3.12 from the repository root. Choose a fresh output directory for ea
 
 ```sh
 python3 -m unittest discover -s tests
-python3 -m tracker demo --journal work/demo
-python3 -m tracker build --journal work/demo --synthetic --out work/site
+python3 -m tracker collect --journal work/live
+python3 -m tracker build --journal work/live --out work/site
 python3 -m http.server 8000 --bind 127.0.0.1 --directory work/site
-python3 -m tracker import --journal work/demo --database work/analysis.sqlite
+python3 -m tracker import --journal work/live --database work/analysis.sqlite
 ```
-
-For a private provider check, run `python3 -m tracker collect --journal work/private` and build from that directory without `--synthetic`. Repeat collection to retry missing components. A failed source produces a nonzero exit even if other readings succeeded. Keep live journals off public branches pending redistribution review.
 
 ## Publication
 
-GitHub Actions tests changes, builds from the separate signed synthetic `data` branch and deploys the static artifact on pushes to `main`. Run Publish manually to recover a deployment without provider access. The workflow has no repository write access. Live scheduling requires rights review and a signing arrangement for automated data commits. Never upload a personal signing key to Actions.
+The Publish workflow requests a run every ten minutes. GitHub can delay or skip runs. The collector checks the outage report each run, current weather hourly and forecast series every six hours. Failed reads preserve previous values. Check each layer’s timestamp.
 
-The map uses a simplified [Natural Earth](https://www.naturalearthdata.com/) 1:10m provincial outline (public domain). Community locations are approximate. The local adapters read Nova Scotia Power reports and [Open-Meteo](https://open-meteo.com/) modelled weather. County studies and design originals stay local. Experimental scores never appear in the site.
+The signed data branch supplies the starting snapshot. Actions restores the latest readings artifact, collects updates, exports the site and saves a rolling journal with nine preceding UTC days and the last valid readings. Artifacts expire after two days. For recovery, dispatch Publish with republish to skip provider requests. Archive the latest readings artifact before pausing updates for more than two days. A missing artifact falls back to the signed starting snapshot. The workflow never signs commits or receives personal keys.
+
+## Sources
+
+- [Nova Scotia Power outage map](https://outagemap.nspower.ca/external/default.html) for provincial totals and service-area reports. This is an independent project. Service areas do not establish individual household status.
+- [Open-Meteo](https://open-meteo.com/) weather under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly gust forecasts are rounded to km/h and grouped by Atlantic day.
+- [Natural Earth](https://www.naturalearthdata.com/) public domain coastline, simplified locally. Community locations are approximate.

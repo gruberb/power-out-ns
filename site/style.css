@@ -90,15 +90,6 @@ nav {
   padding: 32px;
   align-items: center;
 }
-#total {
-  display: block;
-  font-size: clamp(3.6rem, 9vw, 5.6rem);
-  font-weight: 750;
-  letter-spacing: -0.065em;
-  color: var(--deep);
-  line-height: 1.12;
-  overflow-wrap: anywhere;
-}
 .hero strong {
   font-size: 1.25rem;
   letter-spacing: -0.025em;
@@ -157,16 +148,6 @@ button:hover {
   height: 100%;
   background: var(--orange);
   border-radius: 4px;
-}
-#leaders .row {
-  padding: 5px 0;
-  font-size: 0.86rem;
-}
-#leaders b {
-  background: var(--violet);
-}
-#leaders button:first-child b {
-  background: var(--deep);
 }
 .heading {
   margin: 6px 0;
@@ -433,27 +414,6 @@ footer > a {
     padding: 8px;
   }
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    background: #191624;
-    color: #faf8ff;
-    --violet: #ac94ff;
-    --deep: #cebaff;
-    --panel: #252032;
-    --soft: #383147;
-    --line: #464054;
-    --sub: #c4bed3;
-    --orange: #ff9563;
-  }
-  button[aria-pressed="true"],
-  #find,
-  #retry {
-    color: #150b31;
-  }
-  #viewport {
-    background: #393348;
-  }
-}
 .pin .minor {
   display: none;
 }
@@ -477,26 +437,196 @@ footer > a {
     font-size: 0.75rem;
   }
 }
-@media (max-width: 760px) {
-  .pin span {
-    display: none;
+body {
+  max-width: 860px;
+  padding-top: 12px;
+}
+h1 {
+  font-size: clamp(1.9rem, 4vw, 2.35rem);
+  letter-spacing: -0.04em;
+}
+.location {
+  justify-content: flex-start;
+  margin-bottom: 20px;
+  font-size: 0.93rem;
+  gap: 18px;
+}
+.location button {
+  font-size: 0.85rem;
+}
+.location strong {
+  margin-right: auto;
+}
+#matches {
+  max-height: 200px;
+  overflow: auto;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+#matches button {
+  text-align: left;
+  display: block;
+  width: 100%;
+}
+.hero {
+  min-height: 238px;
+  grid-template-columns: 42% 58%;
+}
+#peak {
+  font-weight: 750;
+  font-size: 5.7rem;
+  letter-spacing: -0.07em;
+  color: var(--deep);
+  display: block;
+  line-height: 1.12;
+  margin-bottom: 10px;
+}
+#peak small {
+  font-size: 1.8rem;
+  color: inherit;
+  letter-spacing: -0.04em;
+  margin-left: 10px;
+}
+#week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+#week button {
+  font-size: 0.78rem;
+  text-align: left;
+  padding: 0;
+  color: var(--sub);
+  background: transparent;
+  min-width: 0;
+}
+#week b {
+  display: block;
+  color: #211938;
+  font-size: 0.95rem;
+}
+#week i {
+  display: block;
+  background: var(--shade);
+  height: 42px;
+  border-radius: 7px;
+  margin: 4px 0 7px;
+}
+#week i.later {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--shade) 0 5px,
+    #f5f0ff 5px 8px
+  );
+}
+#week button:hover i,
+#week button[aria-pressed="true"] i {
+  outline: 2px solid var(--deep);
+  outline-offset: 1px;
+}
+#capture,
+#explain {
+  font-size: 0.81rem;
+}
+#explain {
+  margin-top: 14px;
+  color: #211938;
+}
+.sub {
+  margin: 30px 0 12px;
+}
+#conditions {
+  padding: 23px 30px;
+  grid-template-columns: 1fr 1fr;
+  font-size: 0.9rem;
+  color: var(--sub);
+}
+#conditions strong {
+  font-size: 2.1rem;
+}
+#conditions div + div strong {
+  color: #211938;
+}
+#viewport {
+  aspect-ratio: 820/650;
+  overflow: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  cursor: grab;
+  overscroll-behavior: contain;
+}
+#viewport:active {
+  cursor: grabbing;
+}
+#map {
+  user-select: none;
+}
+#map.expanded .pin span {
+  display: block;
+}
+.pin span {
+  cursor: pointer;
+}
+footer {
+  display: block;
+}
+footer details {
+  margin: 12px 0;
+}
+.picker {
+  margin-bottom: 0;
+}
+.summary {
+  margin: 0 0 6px;
+}
+@media (max-width: 700px) {
+  .hero,
+  #conditions {
+    grid-template-columns: 1fr;
   }
-  .pin:is(
+  .hero {
+    padding: 20px 14px;
+    gap: 16px;
+    text-align: center;
+  }
+  #conditions {
+    padding: 18px;
+  }
+  #conditions div + div {
+    padding: 14px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #peak {
+    font-size: 4.5rem;
+  }
+  #week button {
+    text-align: center;
+  }
+  .location {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .location button {
+    font-size: 0.8rem;
+  }
+  #map:not(.expanded)
+    .pin:is(
       [data-id="halifax"],
       [data-id="coldbrook"],
       [data-id="amherst"],
       [data-id="sydney"],
-      [data-id="bridgewater"]
+      [data-id="yarmouth"]
     )
     span {
     display: block;
-    font-size: 0.68rem;
-    padding: 3px 5px;
+    font-size: 0.64rem;
+    padding: 3px 4px;
   }
   .pin[data-id="sydney"] span {
     right: -16px;
   }
-  .pin b {
-    font-size: 0.72rem;
+  .pin[data-id="yarmouth"] span {
+    transform: translate(34px, 12px) !important;
   }
 }

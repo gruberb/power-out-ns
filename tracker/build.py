@@ -53,6 +53,10 @@ def build(root, out, demo=False, now=None):
     forecasts = {}
     for kind, r, _ in rows(root, cat):
         if kind == "forecast":
+            if "wind" in r:
+                areas[r["area"]]["wind"] = [
+                    round(x) if x is not None else None for x in r.pop("wind")
+                ]
             forecasts[r["area"]] = r
             areas[r["area"]]["forecast_fetched_at"] = r["fetched_at"]
             continue

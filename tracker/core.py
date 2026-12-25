@@ -124,6 +124,15 @@ def validate(kind, r, cat):
     else:
         instant(r["valid_at"])
         require(type(r["interval_s"]) is int and r["interval_s"] > 0, "bad interval")
+    if forecast and "wind" in r:
+        wind = r["wind"]
+        require(
+            isinstance(wind, list)
+            and len(wind) == 192
+            and wind[:72] == r["gust_kmh"]
+            and all(x is None or 0 <= number(x) <= 500 for x in wind),
+            "invalid weekly gusts",
+        )
     usable = False
     for k in fields if forecast else fields[:2]:
         seq = r[k] if forecast else [r[k]]

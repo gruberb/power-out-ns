@@ -29,7 +29,7 @@ let data,
 try {
   home = localStorage.getItem("home");
 } catch {}
-let mode = matchMedia("(max-width:650px)").matches ? "list" : "map";
+let mode = "map";
 const now = () => (data.demo_at ? Date.parse(data.demo_at) : Date.now());
 const finite = (x) => x === null || Number.isFinite(x);
 const count = (x) =>
@@ -102,21 +102,152 @@ function browse() {
   if (!areas.length)
     $("list").textContent = "No matching area. Try a different spelling.";
 }
-$("search").oninput = () => {
-  mode = "list";
-  browse();
+let place;
+const zone = "America/Halifax";
+const localDay = new Intl.DateTimeFormat("sv-SE", { timeZone: zone });
+const dayLabel = new Intl.DateTimeFormat("en-CA", {
+  weekday: "short",
+  timeZone: zone,
+});
+const clockLabel = new Intl.DateTimeFormat("en-CA", {
+  hour: "numeric",
+  timeZone: zone,
+});
+const speed = (n) =>
+  Number.isFinite(n) ? Math.round(n) + " km/h" : "Unavailable";
+function outlook() {
+  const a = place,
+    w = a.current;
+  $("place").textContent = (a.id === home ? "⌂ Home, " : "⌖ ") + a.label;
+  $("saveHome").textContent = a.id === home ? "Remove home" : "Save home";
+  const start = Math.floor(Date.parse(a.forecast_fetched_at) / hour) * hour;
+  const days = new Map();
+  // Use the beginning of each gust interval so midnight ends the previous day.
+  for (let i = 0; i < 192; i++) {
+    const t = start + i * hour;
+    if (!Number.isFinite(t) || t + hour <= now()) continue;
+    const key = localDay.format(t);
+    if (!days.has(key) && days.size === 7) break;
+    if (!days.has(key)) days.set(key, { t, gust: null, missing: false });
+    const d = days.get(key),
+      v = a.wind?.[i];
+    if (!Number.isFinite(v)) d.missing = true;
+    else if (d.gust === null || v > d.gust) {
+      d.gust = v;
+      d.t = t;
+    }
+  }
+  const series = [...days.values()];
+  const best = series
+    .filter((d) => !d.missing)
+    .sort((a, b) => b.gust - a.gust)[0];
+  const label = (t) =>
+    localDay.format(t) === localDay.format(now())
+      ? "Today"
+      : dayLabel.format(t);
+  function show(d) {
+    $("peak").textContent = d && !d.missing ? Math.round(d.gust) : "—";
+    $("peak").append(node("small", "km/h"));
+    $("when").textContent =
+      d && !d.missing
+        ? label(d.t) +
+          ", " +
+          clockLabel.format(d.t) +
+          " to " +
+          clockLabel.format(d.t + hour)
+        : "Forecast unavailable";
+    for (const [i, b] of [...$("week").children].entries())
+      b.setAttribute("aria-pressed", series[i] === d);
+  }
+  $("week").replaceChildren(
+    ...series.map((d, i) => {
+      const b = node("button"),
+        bar = node("i");
+      const shade = d.missing
+        ? "#dedce6"
+        : d.gust >= 80
+          ? "#40297b"
+          : d.gust >= 60
+            ? "#7045dc"
+            : d.gust >= 40
+              ? "#af94fa"
+              : "#e0d6fa";
+      bar.style.setProperty("--shade", shade);
+      if (i > 2) bar.className = "later";
+      b.append(
+        bar,
+        node("span", label(d.t)),
+        node("b", d.missing ? "—" : Math.round(d.gust)),
+      );
+      b.setAttribute(
+        "aria-label",
+        date.format(d.t) + ", " + (d.missing ? "Unavailable" : speed(d.gust)),
+      );
+      b.onclick = () => show(d);
+      return b;
+    }),
+  );
+  show(best);
+  $("explain").textContent =
+    "Peak gusts in km/h. Stripes mark the longer-range forecast.";
+  $("capture").textContent = "Forecast · " + age(a.forecast_fetched_at, 480);
+  const left = node("div"),
+    right = node("div");
+  left.append(
+    "Customers affected in " + a.label,
+    node("strong", fmt(a.customers)),
+    timestamp("Reported · ", data.generated_at, 30),
+  );
+  right.append(
+    "Wind gusts near " + a.label,
+    node("strong", speed(w?.gust_kmh)),
+    timestamp(
+      w && w.temp_c !== null ? fmt(w.temp_c) + " °C · " : "",
+      w?.valid_at,
+      120,
+    ),
+  );
+  $("conditions").replaceChildren(left, right);
+}
+$("saveHome").onclick = () => {
+  try {
+    home = home === place.id ? "" : place.id;
+    localStorage.setItem("home", home);
+    outlook();
+  } catch {
+    $("notice").textContent = "Browser storage unavailable";
+  }
 };
+$("hourly").onclick = () => showArea(place, "forecast");
+$("history").onclick = () => showArea(place, "past");
+const searchBox = document.querySelector(".search");
+$("change").onclick = () => {
+  searchBox.hidden = !searchBox.hidden;
+  $("matches").hidden = searchBox.hidden;
+  if (!searchBox.hidden) {
+    $("search").value = "";
+    suggest();
+    $("search").focus();
+  }
+};
+function suggest() {
+  const areas = matches();
+  $("matches").replaceChildren(
+    ...areas.map((a) => {
+      const b = node("button", a.label);
+      b.onclick = () => showArea(a, "overview");
+      return b;
+    }),
+  );
+  if (!areas.length) $("matches").textContent = "No matching service area.";
+}
+$("search").oninput = suggest;
 $("search").onkeydown = (e) => {
   if (e.key === "Enter") $("find").click();
 };
 $("find").onclick = () => {
-  const areas = matches();
-  if (areas.length === 1) showArea(areas[0]);
-  else {
-    mode = "list";
-    browse();
-    $("search").focus();
-  }
+  const a = matches()[0];
+  if (a) showArea(a, "overview");
 };
 for (const b of $("modes").children)
   b.onclick = () => {
@@ -165,25 +296,93 @@ function highlight() {
   for (const p of $("map").children)
     p.classList.toggle("selected", p.dataset.id === selected?.id);
 }
+const viewport = $("viewport"),
+  surface = $("map");
+const pointers = new Map();
+let dragged = false;
+function scale(
+  level,
+  x = viewport.clientWidth / 2,
+  y = viewport.clientHeight / 2,
+) {
+  const next = Math.min(12, Math.max(1, level));
+  const ratio = next / zoom;
+  const left = (viewport.scrollLeft + x) * ratio - x,
+    top = (viewport.scrollTop + y) * ratio - y;
+  zoom = next;
+  surface.style.width = zoom * 100 + "%";
+  viewport.scrollTo(left, top);
+  surface.classList.toggle("expanded", zoom >= 2);
+  viewport.style.touchAction = zoom > 1 ? "none" : "pan-y";
+}
 for (const [i, b] of [...$("zoom").children].entries())
-  b.onclick = () => {
-    const v = $("viewport"),
-      m = $("map");
-    const x = (v.scrollLeft + v.clientWidth / 2) / m.offsetWidth,
-      y = (v.scrollTop + v.clientHeight / 2) / m.offsetHeight;
-    zoom = Math.max(1, Math.min(4, zoom + (i ? -1 : 1)));
-    m.style.width = zoom * 100 + "%";
-    map();
-    v.scrollTo(
-      x * m.offsetWidth - v.clientWidth / 2,
-      y * m.offsetHeight - v.clientHeight / 2,
+  b.onclick = () => scale(i === 2 ? 1 : zoom * (i ? 1 / 1.6 : 1.6));
+viewport.onkeydown = (e) => {
+  if (["+", "=", "-", "0"].includes(e.key)) {
+    e.preventDefault();
+    scale(e.key === "0" ? 1 : zoom * (e.key === "-" ? 1 / 1.6 : 1.6));
+  }
+};
+viewport.addEventListener(
+  "wheel",
+  (e) => {
+    if (!e.ctrlKey && zoom === 1 && e.deltaY > 0) return;
+    e.preventDefault();
+    const r = viewport.getBoundingClientRect();
+    scale(
+      zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.002)),
+      e.clientX - r.left,
+      e.clientY - r.top,
     );
-  };
+  },
+  { passive: false },
+);
+viewport.onpointerdown = (e) => {
+  if (!pointers.size) dragged = false;
+  pointers.set(e.pointerId, e);
+};
+viewport.onpointermove = (e) => {
+  const prev = pointers.get(e.pointerId);
+  if (!prev) return;
+  const dx = e.clientX - prev.clientX,
+    dy = e.clientY - prev.clientY;
+  if (!dragged && Math.hypot(dx, dy) < 4) return;
+  dragged = true;
+  viewport.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, e);
+  if (pointers.size === 2) {
+    const other = [...pointers.values()].find(
+      (p) => p.pointerId !== e.pointerId,
+    );
+    const dist = (p) =>
+      Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY);
+    const r = viewport.getBoundingClientRect();
+    scale(
+      (zoom * dist(e)) / Math.max(1, dist(prev)),
+      (e.clientX + other.clientX) / 2 - r.left,
+      (e.clientY + other.clientY) / 2 - r.top,
+    );
+  } else viewport.scrollBy(-dx, -dy);
+};
+viewport.onpointerup = viewport.onpointercancel = (e) =>
+  pointers.delete(e.pointerId);
+viewport.addEventListener(
+  "click",
+  (e) => {
+    if (dragged && e.detail) e.stopPropagation();
+  },
+  true,
+);
 [...$("legend").children].forEach((s, i) =>
   s.style.setProperty("--color", colors[i]),
 );
 function times() {
-  $("fresh").textContent = "Outages · " + age(data.generated_at, 30);
+  $("fresh").textContent =
+    fmt(data.customers) +
+    " customers · " +
+    fmt(data.outages) +
+    " outages · " +
+    age(data.generated_at, 30);
   document
     .querySelectorAll("[data-time]")
     .forEach(
@@ -401,26 +600,25 @@ async function detail(view, hours = 24, retry = true) {
 function route(focus = false, retry = true) {
   if (!data) return;
   const [id, tab] = location.hash.slice(1).split("/");
-  selected = data.areas.find((a) => a.id === (id || home));
-  $("local").hidden = !selected;
+  place =
+    data.areas.find((a) => a.id === (id || home)) ||
+    data.areas.find((a) => a.id === "halifax") ||
+    data.areas[0];
+  selected = place;
+  searchBox.hidden = $("matches").hidden = true;
+  outlook();
+  $("local").hidden = !id || tab === "overview";
   highlight();
   request?.abort();
-  if (!selected) return;
+  if ($("local").hidden) {
+    if (focus) {
+      $("change").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    return;
+  }
   const view = ["forecast", "past"].includes(tab) ? tab : "now";
   $("area").textContent = selected.label;
-  const saved = home === selected.id;
-  const save = node("button", saved ? "Remove home" : "Set as home");
-  save.onclick = () => {
-    try {
-      localStorage.setItem("home", saved ? "" : selected.id);
-      home = saved ? "" : selected.id;
-      route();
-      $("home").firstChild.focus();
-    } catch {
-      $("home").textContent = "Browser storage unavailable";
-    }
-  };
-  $("home").replaceChildren(save, saved ? "Home area" : "");
   for (const b of $("views").children)
     b.setAttribute("aria-pressed", b.dataset.view === view);
   detail(view, 24, retry);
@@ -432,8 +630,7 @@ function route(focus = false, retry = true) {
 for (const b of $("views").children)
   b.onclick = () => showArea(selected, b.dataset.view);
 $("close").onclick = () => {
-  location.hash = "all";
-  $("search").focus();
+  showArea(place, "overview");
 };
 addEventListener("hashchange", () => route(true));
 async function refresh(retry = true) {
@@ -455,6 +652,10 @@ async function refresh(retry = true) {
           data.areas.every((old) => next.areas.some((a) => a.id === old.id))) &&
         next.areas.every(
           (a) =>
+            (!a.wind ||
+              (Array.isArray(a.wind) &&
+                a.wind.length === 192 &&
+                a.wind.every((x) => finite(x) && x >= 0))) &&
             typeof a.id === "string" &&
             /^[a-z-]+$/.test(a.id) &&
             (a.forecast_fetched_at === null || valid(a.forecast_fetched_at)) &&
@@ -478,21 +679,8 @@ async function refresh(retry = true) {
     );
     data = next;
     $("notice").textContent = data.demo_at
-      ? "Synthetic demo · " +
-        new Date(data.demo_at).toLocaleDateString("en-CA", {
-          dateStyle: "long",
-          timeZone: "America/Halifax",
-        }) +
-        " · For live updates, use the official map."
+      ? "Local test · Simulated readings"
       : "";
-    $("total").textContent = fmt(data.customers);
-    $("incidents").textContent = fmt(data.outages) + " active outages";
-    const top = data.areas
-      .filter((a) => Number.isInteger(a.customers))
-      .slice(0, 3);
-    $("leaders").replaceChildren(
-      ...top.map((a) => row(a, Math.max(1, top[0].customers))),
-    );
     $("content").hidden = false;
     $("retry").hidden = true;
     last = Date.now();
@@ -502,7 +690,7 @@ async function refresh(retry = true) {
     route(false, retry);
   } catch {
     $("notice").textContent = data
-      ? (data.demo_at ? "Synthetic demo · " : "") +
+      ? (data.demo_at ? "Local test · " : "") +
         "Refresh failed. Showing saved readings."
       : "Unable to load outage data.";
     $("retry").hidden = false;
@@ -512,7 +700,10 @@ async function refresh(retry = true) {
 }
 $("retry").onclick = $("refresh").onclick = refresh;
 function tick() {
-  if (data) times();
+  if (data) {
+    times();
+    outlook();
+  }
   if (!document.hidden && Date.now() - last >= 300000) refresh();
 }
 setInterval(tick, 60000);
