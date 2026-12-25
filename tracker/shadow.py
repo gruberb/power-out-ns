@@ -33,13 +33,13 @@ def score(model, row, variant=None):
         angle = math.tau * (t.timetuple().tm_yday - 1) / 365.25
         wind = (min(110, max(40, g)) - 40) / 10
         wet = math.log1p(min(30, rain))
-        features = dict(
-            annual_sin=math.sin(angle),
-            annual_cos=math.cos(angle),
-            wind=wind,
-            wet=wet,
-            cold_wet=wet if temp <= 2 else 0,
-        )
+        features = {
+            "annual_sin": math.sin(angle),
+            "annual_cos": math.cos(angle),
+            "wind": wind,
+            "wet": wet,
+            "cold_wet": wet if temp <= 2 else 0,
+        }
         if variant:
             m = model["models"][variant]
             county = m["county"][row["county"]]
@@ -58,13 +58,13 @@ def score(model, row, variant=None):
             county = {a["county"]: a["coefficient"] for a in m["counties"]}[
                 row["county"]
             ]
-            terms = dict(
-                annual_sin=m["annual_sin"],
-                annual_cos=m["annual_cos"],
-                wind=m["wind"],
-                wet=m["precipitation"],
-                cold_wet=m["cold_precipitation"],
-            )
+            terms = {
+                "annual_sin": m["annual_sin"],
+                "annual_cos": m["annual_cos"],
+                "wind": m["wind"],
+                "wet": m["precipitation"],
+                "cold_wet": m["cold_precipitation"],
+            }
         z = (
             m["intercept"]
             + county
@@ -86,14 +86,14 @@ def record(root, model, row, received):
         if threshold == 100
         else [None]
     )
-    result = dict(
-        model=model["model_id"],
-        threshold=threshold,
-        decision=stamp(decision),
-        received=stamp(received),
-        inputs=row,
-        probabilities={v or "original": score(model, row, v) for v in variants},
-    )
+    result = {
+        "model": model["model_id"],
+        "threshold": threshold,
+        "decision": stamp(decision),
+        "received": stamp(received),
+        "inputs": row,
+        "probabilities": {v or "original": score(model, row, v) for v in variants},
+    }
     import hashlib
 
     key = hashlib.sha256(

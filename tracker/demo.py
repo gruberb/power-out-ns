@@ -15,22 +15,24 @@ def fixtures(path, root):
     for minute, *values in parse((path / "polls.json").read_text()):
         t = END + minute * HOUR / 60
         children = [
-            dict(
-                area_name=a["label"],
-                cust_a={"masked": True, "val": 4} if v == "masked" else {"val": v},
-            )
+            {
+                "area_name": a["label"],
+                "cust_a": {"masked": True, "val": 4} if v == "masked" else {"val": v},
+            }
             for a, v in zip(tiny["areas"], values)
         ]
-        summary = dict(
-            summaryFileData=dict(
-                date_generated=stamp(t), total_cust_a=values[-1], total_outages=3
-            )
-        )
-        report = dict(
-            file_data=dict(
-                areas=[dict(area_name="NSP", cust_a=values[-1], areas=children)]
-            )
-        )
+        summary = {
+            "summaryFileData": {
+                "date_generated": stamp(t),
+                "total_cust_a": values[-1],
+                "total_outages": 3,
+            }
+        }
+        report = {
+            "file_data": {
+                "areas": [{"area_name": "NSP", "cust_a": values[-1], "areas": children}]
+            }
+        }
         try:
             r = pair(tiny, t.strftime("%Y_%m_%d_%H_%M_%S"), summary, report)
         except ValueError:
@@ -95,7 +97,7 @@ def simulate(root):
             areas[a["id"]] = n
             if step % 6:
                 continue
-            base = dict(area=a["id"], grid=a["point"])
+            base = {"area": a["id"], "grid": a["point"]}
             temps = [
                 round(1 + 4 * math.cos((step / 6 + h) * math.pi / 12) - i % 5, 1)
                 for h in range(73)
@@ -142,11 +144,11 @@ def simulate(root):
         j.add(
             "outages",
             t,
-            dict(
-                directory=t.strftime("%Y_%m_%d_%H_%M_%S"),
-                generated_at=stamp(t),
-                areas=areas,
-                customers=total,
-                outages=total // 79,
-            ),
+            {
+                "directory": t.strftime("%Y_%m_%d_%H_%M_%S"),
+                "generated_at": stamp(t),
+                "areas": areas,
+                "customers": total,
+                "outages": total // 79,
+            },
         )

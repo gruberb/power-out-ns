@@ -1,6 +1,17 @@
 from shutil import copytree
 
-from .core import DAY, UTC, catalog, datetime, encode, instant, parse, require, rows
+from .core import (
+    DAY,
+    UTC,
+    catalog,
+    datetime,
+    encode,
+    instant,
+    parse,
+    require,
+    rows,
+    stamp,
+)
 from .demo import END, tiny
 
 
@@ -26,19 +37,19 @@ def build(root, out, demo=False, now=None):
         for a in cat["areas"]
     }
     history = {
-        (day, k): dict(v=1, area=k, day=day, counts={}, weather={})
+        (day, k): {"v": 1, "area": k, "day": day, "counts": {}, "weather": {}}
         for day in days
         for k in areas
     }
-    current = dict(
-        v=1,
-        catalog=cat["version"],
-        areas=list(areas.values()),
-        demo_at=stamp_demo(now, cat, demo),
-        generated_at=None,
-        customers=None,
-        outages=None,
-    )
+    current = {
+        "v": 1,
+        "catalog": cat["version"],
+        "areas": list(areas.values()),
+        "demo_at": stamp(now) if demo or cat == tiny else None,
+        "generated_at": None,
+        "customers": None,
+        "outages": None,
+    }
     forecasts = {}
     for kind, r, _ in rows(root, cat):
         if kind == "forecast":
@@ -70,9 +81,3 @@ def build(root, out, demo=False, now=None):
         for field in ("counts", "weather"):
             obj[field] = [[s, *v] for s, v in sorted(obj[field].items())]
         save(base / "history" / day / f"{k}.json", obj)
-
-
-def stamp_demo(now, cat, demo):
-    from .core import stamp
-
-    return stamp(now) if demo or cat == tiny else None

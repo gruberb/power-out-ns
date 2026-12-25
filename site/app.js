@@ -50,6 +50,7 @@ async function get(path, signal) {
 }
 function age(t, threshold) {
   if (!t) return "Unavailable";
+  if (data.demo_at) return date.format(Date.parse(t)) + " · Simulated";
   const minutes = Math.floor((now() - Date.parse(t)) / 60000);
   return (
     date.format(Date.parse(t)) +
@@ -333,6 +334,10 @@ async function forecast(a, signal, retry) {
     }
     check(false);
   }
+  check(
+    Date.parse(f.start) ===
+      (Math.floor(Date.parse(f.fetched_at) / hour) + 1) * hour,
+  );
   const rows = f.temp_c
     .map((_, i) => [
       Date.parse(f.start) + i * hour,
@@ -439,12 +444,22 @@ async function refresh(retry = true) {
     check(
       count(next.customers) &&
         count(next.outages) &&
+        typeof next.catalog === "string" &&
         (next.generated_at === null || valid(next.generated_at)) &&
         (!next.demo_at || valid(next.demo_at)) &&
+        Array.isArray(next.areas) &&
         next.areas.length &&
+        new Set(next.areas.map((a) => a.id)).size === next.areas.length &&
+        (!data ||
+          next.catalog !== data.catalog ||
+          data.areas.every((old) => next.areas.some((a) => a.id === old.id))) &&
         next.areas.every(
           (a) =>
+            typeof a.id === "string" &&
             /^[a-z-]+$/.test(a.id) &&
+            (a.forecast_fetched_at === null || valid(a.forecast_fetched_at)) &&
+            (a.current === null ||
+              (a.current.area === a.id && valid(a.current.fetched_at))) &&
             typeof a.label === "string" &&
             count(a.customers) &&
             a.point.length === 2 &&

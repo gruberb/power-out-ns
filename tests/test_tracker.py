@@ -50,21 +50,21 @@ class Tests(unittest.TestCase):
         times = [(t + i * core.HOUR).strftime("%Y-%m-%dT%H:%M") for i in range(73)]
         for a in demo.tiny["areas"]:
             x, y = a["point"]
-            obj = dict(
-                latitude=y,
-                longitude=x,
-                utc_offset_seconds=0,
-                hourly_units=dict(zip(live.variables, live.units)),
-                hourly=dict(
+            obj = {
+                "latitude": y,
+                "longitude": x,
+                "utc_offset_seconds": 0,
+                "hourly_units": dict(zip(live.variables, live.units)),
+                "hourly": dict(
                     time=times, **{v: [None] + [1] * 72 for v in live.variables}
                 ),
-            )
+            }
             r = live.weather(a, obj, t, "forecast")
             self.assertEqual(r["start"], "2026-01-15T19:00:00Z")
             for update in [
-                dict(longitude=y, latitude=x),
-                dict(hourly_units={"temperature_2m": "F"}),
-                dict(hourly=dict(obj["hourly"], time=times[:-1])),
+                {"longitude": y, "latitude": x},
+                {"hourly_units": {"temperature_2m": "F"}},
+                {"hourly": dict(obj["hourly"], time=times[:-1])},
             ]:
                 with self.assertRaises(ValueError):
                     live.weather(a, dict(obj, **update), t, "forecast")
@@ -141,3 +141,51 @@ class Tests(unittest.TestCase):
                         row = dict(r, rain_72h_mm=None)
                         self.assertIsNone(shadow.score(m, row, "combined"))
                         self.assertIsNotNone(shadow.score(m, row, "direction"))
+
+    def test_pair_integrity(self):
+        areas = [
+            {"area_name": a["label"], "cust_a": {"val": 0}}
+            for a in core.catalog["areas"]
+        ]
+        for a in areas[:3]:
+            a["cust_a"] = {"val": 4, "masked": True}
+        root = {"area_name": "NSP", "cust_a": 9, "areas": areas}
+        summary = {
+            "summaryFileData": {
+                "total_cust_a": 9,
+                "total_outages": 3,
+                "date_generated": "2026-01-15T14:00:00-0400",
+            }
+        }
+
+        def read():
+            return core.pair(
+                core.catalog,
+                "2026_01_15_18_00_00",
+                summary,
+                {"file_data": {"areas": [root]}},
+            )
+
+        r = read()
+        self.assertEqual(r["customers"], 9)
+        self.assertEqual(list(r["areas"].values()).count("masked"), 3)
+        j = core.Journal(self.root)
+        j.add("outages", demo.END, r)
+        with self.assertRaises(ValueError):
+            j.add(
+                "outages",
+                demo.END,
+                dict(
+                    r,
+                    directory="2026_01_15_17_50_00",
+                    generated_at="2026-01-15T17:50:00Z",
+                ),
+            )
+        root["cust_a"] = 8
+        with self.assertRaises(ValueError):
+            read()
+        root["cust_a"] = 9
+        areas.append(areas[0])
+        with self.assertRaises(ValueError):
+            read()
+        self.assertEqual(j.latest["customers"], 9)

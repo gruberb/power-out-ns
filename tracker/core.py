@@ -87,13 +87,13 @@ def pair(catalog, d, summary, report):
         )
         areas[labels[key]] = count(a["cust_a"])
     require(len(areas) == len(labels), "incomplete roster")
-    return dict(
-        directory=directory(d),
-        generated_at=stamp(t),
-        customers=total,
-        outages=count(s["total_outages"]),
-        areas=areas,
-    )
+    return {
+        "directory": directory(d),
+        "generated_at": stamp(t),
+        "customers": total,
+        "outages": count(s["total_outages"]),
+        "areas": areas,
+    }
 
 
 catalog = parse(Path("config/areas.json").read_text())

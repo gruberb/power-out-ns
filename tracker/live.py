@@ -63,7 +63,7 @@ def weather(a, obj, t, kind, km=25):
         and number(obj["utc_offset_seconds"]) == 0,
         "wrong grid or UTC offset",
     )
-    result = dict(area=a["id"], grid=[x, y])
+    result = {"area": a["id"], "grid": [x, y]}
     part = "current" if kind == "current" else "hourly"
     data = obj[part]
     for v, u in zip(variables, units):
@@ -109,7 +109,7 @@ def collect(j, now=clock, budget=90):
     # One coordinate per query avoids ambiguous matches around Halifax Harbour.
     for a in j.cat["areas"]:
         lon, lat = a["point"]
-        q = dict(latitude=lat, longitude=lon, timezone="GMT")
+        q = {"latitude": lat, "longitude": lon, "timezone": "GMT"}
         due = []
         for k, h in [("current", 1), ("forecast", 6)]:
             if (k, (a["id"], int(now().timestamp()) // (3600 * h))) not in j.seen:
