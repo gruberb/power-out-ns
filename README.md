@@ -1,8 +1,8 @@
 # Power Out NS
 
-[Live Nova Scotia outages and wind forecasts](https://gruberb.github.io/power-out-ns/)
+[Live Nova Scotia outages and seven-day outlook](https://gruberb.github.io/power-out-ns/)
 
-Choose a service area to see reported customers affected, current modelled weather, peak gusts for seven Atlantic days, hourly forecasts and up to seven days of readings. Halifax opens by default. A saved home area stays in the browser.
+Choose a service area to see reported customers affected, current modelled weather, daily outage risk, wind and snow, hourly forecasts and up to seven days of readings. Halifax opens by default. A saved home area stays in the browser.
 
 ## Run locally
 
@@ -11,6 +11,7 @@ Use Python 3.12 from the repository root. Choose a fresh output directory for ea
 ```sh
 python3 -m unittest discover -s tests
 python3 -m tracker collect --journal work/live
+python3 -m tracker.predict work/live/county
 python3 -m tracker build --journal work/live --out work/site
 python3 -m http.server 8000 --bind 127.0.0.1 --directory work/site
 python3 -m tracker import --journal work/live --database work/analysis.sqlite
@@ -25,13 +26,13 @@ The signed data branch supplies the starting snapshot. Actions restores the late
 ## Sources
 
 - [Nova Scotia Power outage map](https://outagemap.nspower.ca/external/default.html) for provincial totals and service-area reports. This is an independent project. Service areas do not establish individual household status.
-- [Open-Meteo](https://open-meteo.com/) weather under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly gust forecasts are rounded to km/h and grouped by Atlantic day.
+- [Open-Meteo](https://open-meteo.com/) weather under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Gusts are rounded to km/h for display.
 - [Municipal boundaries](https://data.novascotia.ca/Municipalities/Municipality-Boundaries/7bqh-hssn), simplified locally. Contains information licensed under the [Open Government Licence – Nova Scotia](https://novascotia.ca/opendata/licence.asp). Community locations are approximate.
 
-## Experimental county outlook
+## Seven-day county outlook
 
-The headline estimates the chance of at least one new unplanned outage report affecting 100 or more customers in a county during six hours. A reference community selects its geographic county. Utility service areas can cross county lines. The probability cannot establish household risk, outage duration or restoration time.
+The headline estimates the chance of at least one new unplanned report affecting 100 or more customers in a county during six hours. A reference community selects its geographic county. Utility service areas can cross county lines. A daily peak applies only to the displayed period. The score cannot establish household risk, outage duration or restoration time.
 
-Every six hours, `python3 -m tracker.predict work/live/county` requests the six GFS Global previous-day forecast hours ending one through six hours after the target start. The target begins 12 hours after the scheduled UTC decision. Captures include the actual retrieval time, grid, hourly inputs and frozen direction-model score. A missing hour suppresses that estimate. The December 26, 2026 06:00 UTC window uses the study’s saved GFS aggregates and expires at noon UTC. The direction model remains experimental. In the held-out 2026 comparison, only 239 of 1,561 periods above the 10% cutoff had qualifying reports.
+Every six hours, `python3 -m tracker.predict work/live/county` requests current [NOAA GFS Global forecasts via Open-Meteo](https://open-meteo.com/en/docs/gfs-api) at 18 county reference points. Each capture stores the grid, retrieval time, inputs and 28 scores per county. Each window starts at 00, 06, 12 or 18 UTC. The six hourly samples ending one through six hours later provide peak gust, mean temperature, precipitation and circular mean wind components for the frozen direction model. The accompanying snowfall total uses those same hours. Missing model inputs suppress the affected window. Missing snowfall leaves the probability intact.
 
-The seven-day strip shows local peak gusts. The weather card uses local Open-Meteo gusts and snowfall for the selected six-hour period. The model uses separate [NOAA GFS forecasts from Open-Meteo Previous Runs](https://open-meteo.com/en/docs/previous-runs-api).
+The browser groups upcoming windows by start date in Atlantic time and displays the first seven dates. The earliest window wins a tie. The study used forecasts with roughly 24 hours of lead time. Calibration across all seven days has not been established. The December 2026 study inputs are test fixtures only.

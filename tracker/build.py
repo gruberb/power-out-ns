@@ -54,10 +54,7 @@ def build(root, out, demo=False, now=None):
     forecasts = {}
     for kind, r, _ in rows(root, cat):
         if kind == "forecast":
-            if "wind" in r:
-                areas[r["area"]]["wind"] = [
-                    round(x) if x is not None else None for x in r.pop("wind")
-                ]
+            r.pop("wind", None)
             forecasts[r["area"]] = r
             areas[r["area"]]["forecast_fetched_at"] = r["fetched_at"]
             continue
@@ -81,7 +78,7 @@ def build(root, out, demo=False, now=None):
     base = out / "data/v1"
     save(base / "current.json", current)
     if not current["demo_at"]:
-        save(base / "outlook.json", public(root / "county", now, forecasts))
+        save(base / "outlook.json", public(root / "county", now))
     for k, r in forecasts.items():
         save(base / "forecast" / f"{k}.json", r)
     for (day, k), obj in history.items():

@@ -351,9 +351,6 @@ footer {
   padding-top: 18px;
   font-size: 0.87rem;
 }
-footer > a {
-  flex-shrink: 0;
-}
 [hidden] {
   display: none !important;
 }
@@ -519,12 +516,12 @@ h1 {
     #f5f0ff 5px 8px
   );
 }
-#week button:hover i,
+#week button:not(:disabled):hover i,
 #week button[aria-pressed="true"] i {
   outline: 2px solid var(--deep);
   outline-offset: 1px;
 }
-#capture,
+#coverage,
 #explain {
   font-size: 0.81rem;
 }
@@ -569,9 +566,6 @@ h1 {
 }
 footer {
   display: block;
-}
-footer details {
-  margin: 12px 0;
 }
 .picker {
   margin-bottom: 0;
@@ -723,9 +717,6 @@ h1 {
   max-width: 33ch;
   padding-right: 20px;
 }
-#model {
-  font-size: 0.78rem;
-}
 .hero .windTitle {
   font-size: 1rem;
   display: block;
@@ -736,13 +727,6 @@ h1 {
 }
 #week i {
   height: 44px;
-}
-#blocks {
-  margin: 10px 0 0;
-  width: fit-content;
-}
-#blocks button {
-  font-size: 0.8rem;
 }
 #conditions {
   padding: 0;
@@ -808,9 +792,6 @@ h1 {
     margin: 8px auto 0;
     padding: 0;
   }
-  #blocks {
-    margin: 8px auto 0;
-  }
   #week {
     gap: 3px;
     margin-bottom: 10px;
@@ -830,7 +811,7 @@ h1 {
     margin-top: 24px;
   }
   #explain,
-  #capture {
+  #coverage {
     text-align: left;
   }
   .picker {
@@ -855,5 +836,136 @@ h1 {
   #legend,
   #content > p {
     order: 2;
+  }
+}
+#coverage:empty {
+  display: none;
+}
+#week .highest b {
+  color: var(--deep);
+}
+#week .highest i {
+  position: relative;
+}
+#week .highest i:after {
+  content: "★";
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  color: white;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 4px #27144c;
+}
+#week .highest i.later {
+  background: repeating-linear-gradient(135deg, #40297b 0 6px, #69519d 6px 9px);
+}
+#week button:disabled {
+  cursor: default;
+}
+#week b {
+  font-size: clamp(0.74rem, 1.6vw, 0.98rem);
+  letter-spacing: -0.03em;
+}
+#peak {
+  font-size: clamp(4.2rem, 8vw, 6rem);
+}
+footer {
+  padding: 28px 0 0;
+  margin-top: 36px;
+}
+.links {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 20px;
+  padding-bottom: 24px;
+}
+.links strong {
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+}
+.links div:first-child strong {
+  color: var(--deep);
+  font-size: 1.14rem;
+}
+.links p {
+  line-height: 1.75;
+}
+footer a {
+  display: block;
+  text-decoration: none;
+  font-weight: 500;
+}
+.links a {
+  margin-top: 9px;
+}
+footer a:hover {
+  text-decoration: underline;
+}
+.credits {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.credits details {
+  color: var(--sub);
+  max-width: 76ch;
+}
+.credits details a {
+  display: inline;
+}
+.credits > a {
+  white-space: nowrap;
+}
+.credits p {
+  margin-top: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 700px) {
+  #peak {
+    font-size: clamp(4.2rem, 21vw, 6rem);
+  }
+  #week b {
+    font-size: clamp(0.67rem, 3.3vw, 0.86rem);
+  }
+  #week button {
+    font-size: clamp(0.68rem, 3.2vw, 0.8rem);
+  }
+  #week button:first-child span {
+    letter-spacing: -0.05em;
+  }
+  .links {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 10px;
+  }
+  .links div:first-child {
+    grid-column: 1/-1;
+  }
+
+  .links p {
+    display: flex;
+    gap: 0.4em;
+    flex-wrap: wrap;
+  }
+  .credits,
+  .links a {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 700px) {
+  #map:not(.expanded) .pin[data-id="bridgewater"] span {
+    transform: translate(65px, -26px) !important;
+  }
+  #map:not(.expanded):has(.pin[data-id="bridgewater"].selected)
+    .pin[data-id="halifax"]
+    span {
+    display: none;
+  }
+  #when {
+    font-size: 1.09rem;
   }
 }

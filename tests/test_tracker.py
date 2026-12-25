@@ -197,9 +197,9 @@ class Tests(unittest.TestCase):
         j = core.Journal(self.root)
         for a in core.catalog["areas"]:
             x, y = a["point"]
-            times = [(t + i * core.HOUR).strftime("%Y-%m-%dT%H:%M") for i in range(193)]
-            data = {v: [32.1] * 193 for v in live.variables}
-            data["wind_gusts_10m"][180] = None
+            times = [(t + i * core.HOUR).strftime("%Y-%m-%dT%H:%M") for i in range(73)]
+            data = {v: [32.1] * 73 for v in live.variables}
+            data["wind_gusts_10m"][70] = None
             obj = {
                 "latitude": y,
                 "longitude": x,
@@ -215,5 +215,6 @@ class Tests(unittest.TestCase):
         info = core.parse(current.read_text())
         self.assertIsNone(info["demo_at"])
         self.assertEqual(len(info["areas"]), 33)
-        self.assertIsNone(info["areas"][0]["wind"][179])
-        self.assertEqual(len(info["areas"][0]["wind"]), 192)
+        detail = core.parse((current.parent / "forecast/halifax.json").read_text())
+        self.assertIsNone(detail["gust_kmh"][69])
+        self.assertEqual(len(detail["gust_kmh"]), 72)

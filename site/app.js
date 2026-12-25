@@ -130,67 +130,89 @@ const clockLabel = new Intl.DateTimeFormat("en-CA", {
 const speed = (n) =>
   Number.isFinite(n) ? Math.round(n) + " km/h" : "Unavailable";
 let risk;
+const block = 6 * hour;
+const pct = (p) =>
+  p < 0.001 ? "<0.1%" : (p * 100).toFixed(1).replace(/\.0$/, "") + "%";
+function dailyPeaks(series, time) {
+  const days = new Map();
+  if (!series) return [];
+  const start = Date.parse(series.start);
+  for (const [i, values] of series.windows.entries()) {
+    const t = start + i * block;
+    if (t < time) continue;
+    const key = localDay.format(t);
+    if (!days.has(key) && days.size === 7) break;
+    if (!days.has(key)) days.set(key, { day: t });
+    const d = days.get(key);
+    if (!values) {
+      d.partial = true;
+      continue;
+    }
+    const [probability, gust, snow] = values;
+    if (d.probability === undefined || probability > d.probability)
+      Object.assign(d, { t, probability, gust, snow });
+  }
+  return [...days.values()];
+}
 function prediction(a) {
   const county = risk?.communities[a.id];
-  const options = (risk?.windows || []).filter(
-    (w) =>
-      Date.parse(w.start) + 6 * hour > now() &&
-      Number.isFinite(w.probabilities[county]),
-  );
-  const current =
-    options.find((w) => Date.parse(w.start) >= now()) || options[0];
-  function display(w) {
-    const t = Date.parse(w?.start);
-    const range = w
-      ? dayLabel.format(t) +
-        " " +
-        localDay.format(t).slice(-2) +
-        ", " +
-        clockLabel.format(t) +
-        " to " +
-        clockLabel.format(t + 6 * hour)
-      : "Awaiting GFS data";
-    $("peak").textContent = w
-      ? (100 * w.probabilities[county]).toFixed(1).replace(/\.0$/, "") + "%"
-      : "—";
-    $("when").textContent = range;
-    $("definition").textContent = w
+  const series = risk?.counties[county];
+  const days = dailyPeaks(series, now());
+  const best = days
+    .filter((d) => d.t)
+    .sort((a, b) => b.probability - a.probability)[0];
+  const label = (t) =>
+    localDay.format(t) === localDay.format(now())
+      ? "Today"
+      : dayLabel.format(t);
+  function range(t) {
+    const end = t + block;
+    const next =
+      localDay.format(t) !== localDay.format(end)
+        ? dayLabel.format(end) + " "
+        : "";
+    return (
+      dayLabel.format(t) +
+      " " +
+      Number(localDay.format(t).slice(-2)) +
+      ", " +
+      clockLabel.format(t) +
+      " to " +
+      next +
+      clockLabel.format(end)
+    );
+  }
+  function display(d) {
+    $("peak").textContent = d ? pct(d.probability) : "–";
+    $("when").textContent = d ? range(d.t) : "Forecast unavailable";
+    $("definition").textContent = d
       ? "Chance of a new outage affecting 100+ customers in " +
         county +
         " County."
-      : "No county estimate available.";
-    $("model").textContent = w
-      ? "Experimental · " +
-        (w.received[county]
-          ? "GFS captured " + date.format(Date.parse(w.received[county]))
-          : "GFS study forecast · Dec 25, 2026")
-      : "";
-    const [gust, snow, captured] = w?.weather[a.id] || [];
-    $("weatherTitle").textContent = "Weather near " + a.label;
+      : "No upcoming six-hour estimates.";
+    $("weatherTitle").textContent = d
+      ? "Wind and snow in " + county + " County"
+      : "Weather near " + a.label;
     const left = node("div"),
       right = node("div");
-    left.append(
-      "Peak wind gust",
-      node("strong", speed(gust)),
-      node("p", range),
-    );
-    right.append(
-      "Snowfall",
-      node("strong", Number.isFinite(snow) ? fmt(snow) + " cm" : "Unavailable"),
-      node(
-        "p",
-        captured
-          ? "Forecast · " + age(captured, 480)
-          : "No matching weather window",
-      ),
-    );
-    if (!w) {
-      left.replaceChildren(
+    if (d) {
+      left.append(
+        "Peak wind gust",
+        node("strong", speed(d.gust)),
+        node("p", range(d.t)),
+      );
+      right.append(
+        "Snowfall",
+        node("strong", d.snow === null ? "Unavailable" : fmt(d.snow) + " cm"),
+        timestamp("Forecast · ", series.fetched_at, 480),
+      );
+    } else {
+      left.append(
         "Current gust",
         node("strong", speed(a.current?.gust_kmh)),
         timestamp("", a.current?.valid_at, 120),
       );
-      right.replaceChildren(
+      right.append(
         "Temperature",
         node(
           "strong",
@@ -198,24 +220,47 @@ function prediction(a) {
             ? fmt(a.current.temp_c) + " °C"
             : "Unavailable",
         ),
-        node("p", "See the hourly forecast for snow."),
       );
     }
     $("conditions").replaceChildren(left, right);
-    for (const [i, b] of [...$("blocks").children].entries())
-      b.setAttribute("aria-pressed", options[i] === w);
+    for (const [i, b] of [...$("week").children].entries())
+      b.setAttribute("aria-pressed", days[i] === d);
   }
-  $("blocks").replaceChildren(
-    ...options.map((w) => {
-      const b = node("button", clockLabel.format(Date.parse(w.start)));
-      b.onclick = () => display(w);
+  $("week").replaceChildren(
+    ...days.map((d) => {
+      const b = node("button"),
+        bar = node("i");
+      b.disabled = !d.t;
+      b.classList.toggle("highest", d === best);
+      const value = d.t ? pct(d.probability) : "–";
+      const strength = d.t ? Math.sqrt(d.probability / best.probability) : 0;
+      bar.style.setProperty(
+        "--shade",
+        "color-mix(in srgb, #40297b " +
+          Math.round(strength * 100) +
+          "%, #efedf5)",
+      );
+      if (d.day - Date.parse(series.fetched_at) >= 72 * hour)
+        bar.className = "later";
+      b.append(bar, node("span", label(d.day)), node("b", value));
+      b.setAttribute(
+        "aria-label",
+        d.t
+          ? range(d.t) + ", " + value + (d === best ? ", highest risk" : "")
+          : label(d.day) + " unavailable",
+      );
+      b.onclick = () => display(d);
       return b;
     }),
   );
-  $("blocks").hidden = options.length < 2;
-  display(current);
+  $("explain").textContent = best
+    ? "Highest risk · " + range(best.t)
+    : "No forecast available";
+  $("coverage").textContent = days.some((d) => d.partial)
+    ? "Some periods are missing. Showing available peaks."
+    : "";
+  display(best);
 }
-
 function outlook() {
   renderedHour = Math.floor(now() / hour);
   const a = place;
@@ -231,74 +276,6 @@ function outlook() {
   prediction(a);
   $("place").textContent = (a.id === home ? "⌂ Home, " : "⌖ ") + a.label;
   $("saveHome").textContent = a.id === home ? "Remove home" : "Save home";
-  const start = Math.floor(Date.parse(a.forecast_fetched_at) / hour) * hour;
-  const days = new Map();
-  // Use the beginning of each gust interval so midnight ends the previous day.
-  for (let i = 0; i < 192; i++) {
-    const t = start + i * hour;
-    if (!Number.isFinite(t) || t + hour <= now()) continue;
-    const key = localDay.format(t);
-    if (!days.has(key) && days.size === 7) break;
-    if (!days.has(key)) days.set(key, { t, gust: null, missing: false });
-    const d = days.get(key),
-      v = a.wind?.[i];
-    if (!Number.isFinite(v)) d.missing = true;
-    else if (d.gust === null || v > d.gust) {
-      d.gust = v;
-      d.t = t;
-    }
-  }
-  const series = [...days.values()];
-  const best = series
-    .filter((d) => !d.missing)
-    .sort((a, b) => b.gust - a.gust)[0];
-  const label = (t) =>
-    localDay.format(t) === localDay.format(now())
-      ? "Today"
-      : dayLabel.format(t);
-  function show(d) {
-    $("explain").textContent =
-      d && !d.missing
-        ? label(d.t) +
-          "’s strongest gusts are forecast for " +
-          clockLabel.format(d.t) +
-          " to " +
-          clockLabel.format(d.t + hour)
-        : "Wind forecast unavailable.";
-    for (const [i, b] of [...$("week").children].entries())
-      b.setAttribute("aria-pressed", series[i] === d);
-  }
-  $("week").replaceChildren(
-    ...series.map((d, i) => {
-      const b = node("button"),
-        bar = node("i");
-      const shade = d.missing
-        ? "#dedce6"
-        : d.gust >= 80
-          ? "#40297b"
-          : d.gust >= 60
-            ? "#7045dc"
-            : d.gust >= 40
-              ? "#af94fa"
-              : "#e0d6fa";
-      bar.style.setProperty("--shade", shade);
-      if (i > 2) bar.className = "later";
-      b.append(
-        bar,
-        node("span", label(d.t)),
-        node("b", d.missing ? "—" : Math.round(d.gust)),
-      );
-      b.setAttribute(
-        "aria-label",
-        date.format(d.t) + ", " + (d.missing ? "Unavailable" : speed(d.gust)),
-      );
-      b.onclick = () => show(d);
-      return b;
-    }),
-  );
-  show(best);
-  $("capture").textContent =
-    "Striped days are less certain. Updated " + age(a.forecast_fetched_at, 480);
 }
 $("saveHome").onclick = () => {
   try {
@@ -825,19 +802,25 @@ async function refresh(retry = true) {
     if (
       estimate?.threshold === 100 &&
       estimate.communities &&
-      Array.isArray(estimate.windows) &&
-      estimate.windows.every(
-        (w) =>
-          valid(w.start) &&
-          w.received &&
-          w.weather &&
-          w.probabilities &&
-          Object.values(w.probabilities).every(
-            (p) => Number.isFinite(p) && p >= 0 && p <= 1,
-          ) &&
-          Object.values(w.weather).every(
+      estimate.counties &&
+      Object.values(estimate.counties).every(
+        (c) =>
+          valid(c.fetched_at) &&
+          valid(c.start) &&
+          Array.isArray(c.windows) &&
+          c.windows.length === 28 &&
+          c.windows.every(
             (v) =>
-              Array.isArray(v) && finite(v[0]) && finite(v[1]) && valid(v[2]),
+              v === null ||
+              (Array.isArray(v) &&
+                v.length === 3 &&
+                Number.isFinite(v[0]) &&
+                v[0] >= 0 &&
+                v[0] <= 1 &&
+                Number.isFinite(v[1]) &&
+                v[1] >= 0 &&
+                finite(v[2]) &&
+                v[2] >= 0),
           ),
       )
     )
@@ -856,10 +839,6 @@ async function refresh(retry = true) {
           data.areas.every((old) => next.areas.some((a) => a.id === old.id))) &&
         next.areas.every(
           (a) =>
-            (!a.wind ||
-              (Array.isArray(a.wind) &&
-                a.wind.length === 192 &&
-                a.wind.every((x) => finite(x) && x >= 0))) &&
             typeof a.id === "string" &&
             /^[a-z-]+$/.test(a.id) &&
             (a.forecast_fetched_at === null || valid(a.forecast_fetched_at)) &&
@@ -906,9 +885,6 @@ $("retry").onclick = $("refresh").onclick = refresh;
 function tick() {
   if (data) {
     times();
-    $("capture").textContent =
-      "Striped days are less certain. Updated " +
-      age(place.forecast_fetched_at, 480);
     if (!renderedHour || renderedHour !== Math.floor(now() / hour)) outlook();
   }
   if (!document.hidden && Date.now() - last >= 300000) refresh();

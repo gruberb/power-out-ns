@@ -84,7 +84,7 @@ def weather(a, obj, t, kind, km=25):
         )
     times = [utc(s) for s in data["time"]]
     length = len(times)
-    require(length in (73, 193), "invalid forecast length")
+    require(length == 73, "invalid forecast length")
     start = t.replace(minute=0, second=0, microsecond=0) + HOUR
     require(
         times == [start + i * HOUR for i in range(-1, length - 1)],
@@ -93,8 +93,6 @@ def weather(a, obj, t, kind, km=25):
     for k, v in zip(fields, variables):
         require(len(data[v]) == length, "unaligned " + v)
         result[k] = data[v][1:73]
-    if length == 193:
-        result["wind"] = data[variables[1]][1:]
     return dict(result, start=stamp(start), model="best_match", issued_at=None)
 
 
@@ -122,7 +120,7 @@ def collect(j, now=clock, budget=90):
                 if k == "current":
                     q.update(current=",".join(variables[:2]))
                 else:
-                    q.update(hourly=",".join(variables), forecast_hours=193)
+                    q.update(hourly=",".join(variables), forecast_hours=73)
         if not due:
             continue
         try:

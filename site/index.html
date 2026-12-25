@@ -9,7 +9,7 @@
     <div id="notice" role="status"></div>
     <button hidden id="retry">Retry</button>
     <div id="content" hidden>
-      <h1>How likely is a power outage?</h1>
+      <h1>How likely is a power outage this week?</h1>
       <div class="heading location">
         <strong id="place"></strong><span id="status"></span
         ><button class="link" id="change">Change</button
@@ -26,21 +26,16 @@
         <button id="find">View area</button>
       </div>
       <div id="matches" class="card" hidden></div>
-      <section
-        class="card hero"
-        aria-label="County outage outlook and local wind forecast"
-      >
+      <section class="card hero" aria-label="Seven-day county outage outlook">
         <div>
           <span id="peak"></span><strong id="when"></strong>
           <p id="definition"></p>
-          <p id="model"></p>
-          <nav id="blocks" aria-label="Forecast window start" hidden></nav>
         </div>
         <div>
-          <strong class="windTitle">Seven-day wind gusts · km/h</strong>
+          <strong class="windTitle">Highest six-hour chance each day</strong>
           <div id="week"></div>
           <p id="explain"></p>
-          <p id="capture"></p>
+          <p id="coverage"></p>
         </div>
       </section>
       <h2 class="sub" id="weatherTitle">Wind and snow</h2>
@@ -95,56 +90,58 @@
     </div>
   </main>
   <footer>
-    <div class="sources">
-      <a href="https://outagemap.nspower.ca/external/default.html"
-        >Official outage map ↗</a
-      >
-      · <a href="https://www.nspower.ca/outages">NS Power</a> ·
-      <a
-        href="https://api.open-meteo.com/v1/forecast?latitude=44.6488&amp;longitude=-63.5752&amp;hourly=wind_gusts_10m"
-        >Weather data</a
-      >
+    <div class="links">
+      <div>
+        <strong>Power Out NS</strong>
+        <p>Independent outage tracker · All times Atlantic</p>
+      </div>
+      <div>
+        <strong>Outages</strong
+        ><a href="https://outagemap.nspower.ca/external/default.html"
+          >Official outage map ↗</a
+        ><a href="https://www.nspower.ca/outages">Nova Scotia Power ↗</a>
+      </div>
+      <div>
+        <strong>Weather</strong
+        ><a href="https://open-meteo.com/en/docs/gfs-api">NOAA GFS ↗</a
+        ><a href="https://open-meteo.com/">Open-Meteo ↗</a>
+      </div>
     </div>
-    <div>
-      <p>
-        County estimates use
-        <a href="https://open-meteo.com/en/docs/previous-runs-api"
-          >NOAA GFS via Open-Meteo</a
-        >. Local weather by <a href="https://open-meteo.com/">Open-Meteo</a> ·
-        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-        Daily peaks calculated from hourly forecasts.
-      </p>
+    <div class="credits">
       <details>
-        <summary>Sources and data notes</summary>
+        <summary>Forecast method and sources</summary>
         <p>
-          Independent project. Check
-          <a href="https://www.nspower.ca/outages">Nova Scotia Power</a> for
-          official updates. Outage totals and service-area counts come from Nova
-          Scotia Power. The wind outlook shows peak hourly gusts for each
-          Atlantic day, starting with the remaining hours today. The
-          experimental probability is for at least one new unplanned outage
-          report affecting 100 or more customers anywhere in the county during
-          the displayed six hours. It cannot predict an individual home’s power
-          status or restoration time. The separate seven-day strip shows local
-          gusts. Snow is shown for context.
+          Each day shows the highest estimated chance of a new unplanned outage
+          report affecting at least 100 customers anywhere in the county during
+          one upcoming six-hour period. The date is when the period begins. This
+          figure applies to that period only. It cannot predict an individual
+          home’s power status or restoration time.
         </p>
         <p>
-          “Count withheld” means NS Power withheld the exact number. Unavailable
-          readings are unknown. Area totals cannot establish whether an
-          individual home has power. All times use Atlantic time.
+          The model uses forecast gusts, wind direction, temperature and
+          precipitation. The study tested weather forecasts issued about a day
+          ahead. Accuracy at longer lead times is unverified. Gusts and snowfall
+          come from the same county forecast as the selected period.
         </p>
         <p>
-          Simplified
+          Nova Scotia Power reports service-area counts separately. “Count
+          withheld” means the utility withheld the exact value. Saving a home
+          area stores it in this browser.
+        </p>
+        <p>
+          Weather data from Open-Meteo under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
+          aggregated into six-hour periods. Simplified
           <a
             href="https://data.novascotia.ca/Municipalities/Municipality-Boundaries/7bqh-hssn"
             >municipal boundaries</a
           >. Contains information licensed under the
           <a href="https://novascotia.ca/opendata/licence.asp"
             >Open Government Licence – Nova Scotia</a
-          >. Home area preferences stay in this browser.
+          >.
         </p>
       </details>
+      <a href="https://github.com/gruberb/power-out-ns">GitHub ↗</a>
     </div>
-    <a href="https://github.com/gruberb/power-out-ns">GitHub ↗</a>
   </footer>
 </html>
