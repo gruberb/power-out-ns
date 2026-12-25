@@ -26,4 +26,4 @@ The signed data branch supplies the starting snapshot. Actions restores the late
 
 - [Nova Scotia Power outage map](https://outagemap.nspower.ca/external/default.html) for provincial totals and service-area reports. This is an independent project. Service areas do not establish individual household status.
 - [Open-Meteo](https://open-meteo.com/) weather under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly gust forecasts are rounded to km/h and grouped by Atlantic day.
-- [Natural Earth](https://www.naturalearthdata.com/) public domain coastline, simplified locally. Community locations are approximate.
+- [Municipal boundaries](https://data.novascotia.ca/Municipalities/Municipality-Boundaries/7bqh-hssn), simplified locally. Contains information licensed under the [Open Government Licence – Nova Scotia](https://novascotia.ca/opendata/licence.asp). Community locations are approximate.

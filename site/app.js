@@ -8,7 +8,7 @@ const fmt = (n) =>
   n === null
     ? "Unavailable"
     : n === "masked"
-      ? "Masked"
+      ? "Count withheld"
       : n.toLocaleString("en-CA");
 const date = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Halifax",
@@ -208,6 +208,8 @@ function outlook() {
       120,
     ),
   );
+  if (a.customers === "masked")
+    left.append(node("p", "NS Power withheld the exact customer count."));
   $("conditions").replaceChildren(left, right);
 }
 $("saveHome").onclick = () => {
@@ -268,7 +270,68 @@ const anchors = {
   coldbrook: [-27, -36],
   cheticamp: [-44, -32],
 };
+// Reference labels use the same projection as the provincial boundary file.
+const municipalities = [
+  ["Argyle", 14.267, 81.994, false],
+  ["Clare", 11.334, 74.632, false],
+  ["Yarmouth", 10.335, 81.883, false],
+  ["Barrington", 16.523, 87.15, false],
+  ["Shelburne", 20.914, 82.725, false],
+  ["Halifax", 48.595, 59.539, false],
+  ["Lunenburg", 29.256, 69.549, false],
+  ["Chester", 32.577, 63.567, false],
+  ["Queens", 24.353, 75.228, false],
+  ["Digby", 14.285, 69.635, false],
+  ["Annapolis", 21.536, 63.432, false],
+  ["Cumberland", 38.583, 40.467, false],
+  ["Pictou", 58.685, 43.173, false],
+  ["Colchester", 49.021, 46.539, false],
+  ["East Hants", 42.174, 54.621, false],
+  ["Kings", 28.737, 57.541, false],
+  ["Guysborough", 68.322, 46.874, false],
+  ["St. Mary's", 62.192, 51.944, false],
+  ["Antigonish", 63.374, 40.894, false],
+  ["Inverness", 77.152, 24.243, false],
+  ["Richmond", 83.624, 39.748, false],
+  ["West Hants", 34.622, 56.108, false],
+  ["Victoria", 83.376, 19.988, false],
+  ["Cape Breton", 84.255, 31.676, false],
+  ["Clark's Harbour", 15.651, 93.105, true],
+  ["Lockeport", 22.474, 86.972, true],
+  ["Shelburne", 19.906, 85.4, true],
+  ["Yarmouth", 9.315, 83.735, true],
+  ["Mahone Bay", 32.42, 69.241, true],
+  ["Bridgewater", 30.775, 70.799, true],
+  ["Digby", 13.912, 64.951, true],
+  ["Middleton", 23.169, 57.424, true],
+  ["Annapolis Royal", 17.294, 62.178, true],
+  ["Westville", 54.895, 42.882, true],
+  ["Stellarton", 55.424, 42.675, true],
+  ["Trenton", 55.975, 41.442, true],
+  ["Oxford", 39.443, 38.468, true],
+  ["Wolfville", 32.763, 53.913, true],
+  ["Stewiacke", 46.201, 52.853, true],
+  ["Antigonish", 64.505, 41.177, true],
+  ["New Glasgow", 55.829, 42.073, true],
+  ["Amherst", 34.832, 36.376, true],
+  ["Berwick", 27.699, 54.916, true],
+  ["Mulgrave", 72.331, 41.705, true],
+  ["Port Hawkesbury", 73.032, 41.103, true],
+  ["Lunenburg", 33.186, 70.931, true],
+  ["Kentville", 30.614, 54.32, true],
+  ["Pictou", 54.731, 39.869, true],
+  ["Truro", 47.487, 47.756, true],
+];
 function map() {
+  const labels = municipalities.map(([name, x, y, town]) => {
+    const label = node("span", name);
+    label.className = town ? "boundary town" : "boundary";
+    label.setAttribute("aria-hidden", "true");
+    label.style.left = x + "%";
+    label.style.top = y + "%";
+    return label;
+  });
+
   const pins = data.areas.map((a) => {
     const b = node("button"),
       [x, y] = a.point;
@@ -287,18 +350,39 @@ function map() {
     label.style.transform = "translate(" + dx + "px," + dy + "px)";
     label.classList.toggle("minor", !anchors[a.id]);
     b.append(label);
-    b.onclick = () => showArea(a);
+    b.onclick = () => showArea(a, "overview");
     return b;
   });
-  $("map").replaceChildren(...pins);
+  $("map").replaceChildren(...labels, ...pins);
+  layoutLabels();
   highlight();
 }
 function highlight() {
-  for (const p of $("map").children)
+  for (const p of surface.querySelectorAll(".pin"))
     p.classList.toggle("selected", p.dataset.id === selected?.id);
 }
 const viewport = $("viewport"),
   surface = $("map");
+// Hide labels that collide with the service counts or another municipality.
+function layoutLabels() {
+  const occupied = [...surface.querySelectorAll(".pin,.pin span")]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width);
+  for (const label of surface.querySelectorAll(".boundary")) {
+    const r = label.getBoundingClientRect();
+    if (!r.width) continue;
+    const overlaps = occupied.some(
+      (b) =>
+        b.left < r.right + 3 &&
+        b.right > r.left - 3 &&
+        b.top < r.bottom + 3 &&
+        b.bottom > r.top - 3,
+    );
+    label.style.visibility = overlaps ? "hidden" : "visible";
+    if (!overlaps) occupied.push(r);
+  }
+}
+new ResizeObserver(layoutLabels).observe(surface);
 const pointers = new Map();
 let dragged = false;
 function scale(
@@ -306,7 +390,7 @@ function scale(
   x = viewport.clientWidth / 2,
   y = viewport.clientHeight / 2,
 ) {
-  const next = Math.min(12, Math.max(1, level));
+  const next = Math.min(24, Math.max(1, level));
   const ratio = next / zoom;
   const left = (viewport.scrollLeft + x) * ratio - x,
     top = (viewport.scrollTop + y) * ratio - y;
@@ -510,7 +594,7 @@ async function past(a, signal, hours) {
       date.format(start) +
         " to " +
         date.format(end) +
-        " · Gaps indicate missing or masked readings.",
+        " · Gaps indicate missing or withheld readings.",
     ),
     ...chart(counts, start, end, 1, hour / 3, "Area customers"),
     ...chart(counts, start, end, 2, hour / 3, "Provincial customers"),

@@ -655,3 +655,28 @@ footer details {
     transform: translate(55px, 12px) !important;
   }
 }
+.boundary {
+  display: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #63412f;
+  text-shadow: 0 0 3px white;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#map.expanded .boundary:not(.town),
+#map.detailed .town {
+  display: block;
+}
+#map.detailed .town {
+  font-size: 0.75rem;
+  color: #40297b;
+}
+@media (max-width: 700px) {
+  .pin span {
+    max-width: 90px;
+    white-space: normal;
+  }
+}
