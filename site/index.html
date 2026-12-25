@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-CA">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Power Out NS · Nova Scotia outages</title>
+  <link rel="icon" href="data:," /><link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./app.js"></script>
+  <header>
+    <strong
+      ><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true">
+        <path fill="currentColor" d="M13 1H22L14 11H21L5 26L10 15H3Z" /></svg
+      >Power Out NS</strong
+    ><a href="https://outagemap.nspower.ca/external/default.html"
+      >Official outage map ↗</a
+    >
+  </header>
+  <main>
+    <div id="notice" role="status"></div>
+    <button hidden id="retry">Retry</button>
+    <div id="content" hidden>
+      <h1>Power outages in Nova Scotia</h1>
+      <section class="card hero" aria-label="Province summary">
+        <div>
+          <span id="total"></span><strong>Customers affected</strong>
+          <p id="incidents"></p>
+        </div>
+        <div>
+          <h2>Most affected areas</h2>
+          <div id="leaders"></div>
+        </div>
+      </section>
+      <div class="heading">
+        <p id="fresh"></p>
+        <button id="refresh" class="link">↻ Refresh</button>
+      </div>
+      <section id="local" hidden class="card">
+        <div class="heading">
+          <h2 tabindex="-1" id="area"></h2>
+          <button id="close" aria-label="Close area">×</button>
+        </div>
+        <div id="home"></div>
+        <nav id="views" aria-label="Area details">
+          <button data-view="now">Now</button
+          ><button data-view="past">Past week</button
+          ><button data-view="forecast">Forecast</button>
+        </nav>
+        <div id="detail" aria-live="polite"></div>
+      </section>
+      <div class="heading picker">
+        <h2>Where is the power out?</h2>
+        <nav id="modes" aria-label="Browse areas">
+          <button data-mode="map">Map</button
+          ><button data-mode="list">List</button>
+        </nav>
+      </div>
+      <div class="card search">
+        <input
+          type="search"
+          id="search"
+          aria-label="Search service areas"
+          placeholder="Find a service area"
+          autocomplete="off"
+        /><button id="find">View area</button>
+      </div>
+      <div id="list" class="card" hidden></div>
+      <div id="geo">
+        <div id="viewport" tabindex="0" aria-label="Map of community points">
+          <div id="map"></div>
+        </div>
+        <div id="zoom">
+          <button aria-label="Zoom in">+</button
+          ><button aria-label="Zoom out">−</button>
+        </div>
+      </div>
+      <div id="legend">
+        <span>0</span><span>1–999</span><span>1,000–2,999</span
+        ><span>3,000+</span><span>Masked or unknown</span>
+      </div>
+      <p>
+        Customers affected by service area. Points mark approximate community
+        centres. Select an area for local weather and outage history.
+      </p>
+    </div>
+  </main>
+  <footer>
+    <details>
+      <summary>Sources and data notes</summary>
+      <p>
+        Independent project. Check
+        <a href="https://www.nspower.ca/outages">Nova Scotia Power</a> for
+        official updates. The demo uses simulated outages and weather. Live
+        collection uses provincial totals and service-area reports from Nova
+        Scotia Power and modelled weather from
+        <a href="https://open-meteo.com/">Open-Meteo</a>.
+      </p>
+      <p>
+        Masked counts hide exact values. Unavailable readings are unknown. Area
+        totals cannot establish whether an individual home has power. All times
+        use Atlantic time.
+      </p>
+      <p>
+        Coastline from
+        <a href="https://www.naturalearthdata.com/">Natural Earth</a> (public
+        domain). Home area preferences stay in this browser.
+      </p>
+    </details>
+    <a href="https://github.com/gruberb/power-out-ns">GitHub ↗</a>
+  </footer>
+</html>
